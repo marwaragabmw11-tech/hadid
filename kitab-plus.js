@@ -499,6 +499,24 @@ const vcss=`
 .kp-stage:fullscreen .kp-ayah{font-size:clamp(1.6rem,4vw,2.8rem)}
 .kp-stage:-webkit-full-screen{border-radius:0;height:100%}
 .kp-stage:-webkit-full-screen .kp-pic{aspect-ratio:auto;flex:1}
+.kp-cap{position:relative}
+.kp-cap.mus{max-height:min(72vh,860px);padding:10px 8px 12px}
+.kp-cap.mus .kp-ayah{display:none}
+.kp-mus{background:#FFFDF3;color:#141414;border-radius:6px;padding:6px 3% 4px;margin:0 auto 6px;box-shadow:0 0 0 3px #C9A23A,0 0 0 6px #FFFDF3,0 0 0 8px #8A6A2A;max-width:560px;direction:rtl}
+.kp-mus .mh{display:flex;justify-content:space-between;font:600 .78rem var(--f-body);color:#6A5A3A;border-bottom:1px solid #C9A23A;padding-bottom:2px;margin-bottom:4px}
+.kp-mus .mf{text-align:center;font:600 .78rem var(--f-body);color:#6A5A3A;border-top:1px solid #C9A23A;margin-top:4px;padding-top:2px}
+.kp-mus .ml{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;height:var(--lh);line-height:var(--lh)}
+.kp-mus .ml.c{justify-content:center;gap:.25em}
+.kp-mus .mw{border-radius:4px;transition:color .15s,background .15s;cursor:pointer}
+.kp-mus .mw.ca{background:rgba(201,162,58,.22)}
+.kp-mus .mw.on{color:#B23A48;background:rgba(201,162,58,.38)}
+.kp-mus.tm-reveal .mw.ca:not(.on):not(.done){color:transparent}
+.kp-mus.tm-hide .mw.ca{color:transparent}
+.kp-mus.tm-hide .mw.ca.on{background:rgba(178,58,72,.25)}
+.kp-mus .msh{height:var(--lh);display:flex;align-items:center;justify-content:center}
+.kp-mus .msh span{direction:ltr;display:inline-flex;align-items:center;justify-content:center;gap:.6em;width:96%;height:82%;border:2px solid #8A6A2A;outline:3px double #C9A23A;outline-offset:2px;border-radius:3px;background:linear-gradient(90deg,#F3E7C3,#FFFDF3 30%,#FFFDF3 70%,#F3E7C3);font-size:.9em}
+.kp-mus .mbs{text-align:center;height:var(--lh);line-height:var(--lh)}
+.kp-mus-note{font-size:.72rem;color:#C9D2DC;text-align:center;margin:2px 0 0}
 `;
 const vst=document.createElement('style');vst.textContent=vcss;document.head.appendChild(vst);
 const sceneOf=[];SCENES.forEach((s,k)=>sIdx(s).forEach(i=>{if(sceneOf[i]==null)sceneOf[i]=k}));
@@ -506,6 +524,54 @@ for(let i=0,last=0;i<AYAT.length;i++){if(sceneOf[i]==null)sceneOf[i]=last;else l
 const VV={i:0,r:1,playing:false,scene:-1,raf:0,au:new Audio(),
   rep:+store.get('kp-vrep','1')||1,mean:store.get('kp-vmean','1')==='1',tf:{},speed:+store.get('kp-vspeed','1')||1,tm:store.get('kp-vtm','show'),gap:+store.get('kp-vgap','0')||0,t:null};
 const vau=VV.au;
+VV.mus=store.get('kp-vmus','page')==='page';
+/* ---------- صفحة مصحف المدينة: خطوط مجمع الملك فهد (QCF V2) لكل صفحة، ومواضع الكلمات في السطور ---------- */
+const MUS={idx:null,pages:{},fonts:{},page:0,p:null};
+const p3=n=>String(n).padStart(3,'0');
+function musIndex(){if(!MUS.idx)MUS.idx=fetch('mushaf/index.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({}));return MUS.idx}
+function musFont(name,url){if(!MUS.fonts[name]){const f=new FontFace(name,`url(${url}) format('woff')`);MUS.fonts[name]=f.load().then(x=>{document.fonts.add(x);return true}).catch(()=>false)}return MUS.fonts[name]}
+function musPage(p){if(!MUS.pages[p])MUS.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=1`).then(r=>{if(!r.ok)throw 0;return r.json()}),musFont('qcf'+p,`mushaf/p${p3(p)}.woff`),musFont('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{MUS.pages[p]=null;return null});return MUS.pages[p]}
+const JUZ=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+function musHTML(d){
+  const first=d.l.find(L=>L.w&&L.w.length),fs=first?+first.w[0][0].split(':')[0]:0;
+  const rows=d.l.map(L=>{
+    if(L.h)return `<div class="msh" style="font-family:qcfbsml"><span>${String.fromCharCode(0x5C+L.h)} ${String.fromCharCode(0x5C)}</span></div>`;
+    if(L.b)return `<div class="mbs" style="font-family:qcfbsml"><span style="direction:ltr;unicode-bidi:bidi-override">#"!</span></div>`;
+    return `<div class="ml">${L.w.map(([k,n,g])=>`<span class="mw" data-a="${k}" data-k="${n}">${esc(g)}</span>`).join('')}</div>`}).join('');
+  return `<div class="kp-mus tm-${VV.tm}" id="kv-mus"><div class="mh"><span>سورة ${esc(sName(fs))}</span><span>الجزء ${JUZ[d.j]||ARn(d.j)}</span></div><div class="mb" style="font-family:qcf${d.p}">${rows}</div><div class="mf">${ARn(d.p)}</div></div>`;
+}
+function musFit(){ // حجم الخط بحيث يملأ أطول سطر عرض الصفحة، كما في المصحف المطبوع
+  const box=$$('kv-mus');if(!box)return;const mb=box.querySelector('.mb'),W=mb.clientWidth;if(!W)return;
+  const probe=document.createElement('div');probe.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;font-family:${mb.style.fontFamily}`;document.body.appendChild(probe);
+  let mx=0;mb.querySelectorAll('.ml').forEach(l=>{probe.innerHTML=l.innerHTML;mx=Math.max(mx,probe.scrollWidth)});probe.remove();
+  if(!mx)return;const fs=Math.max(8,100*W/mx*.985);mb.style.fontSize=fs+'px';box.style.setProperty('--lh',(fs*1.95).toFixed(1)+'px');
+  mb.querySelectorAll('.ml').forEach(l=>{const w=[...l.children].reduce((a,c)=>a+c.offsetWidth,0);l.classList.toggle('c',w<W*.72)});
+}
+async function musShow(i){
+  const a=ay(i),key=`${a.s}:${a.v}`,cap=$$('kv-cap');if(!cap)return;
+  const idx=VV.mus?await musIndex():{};const p=idx[key];
+  if(i!==VV.i)return;
+  if(!p){cap.classList.remove('mus');const m=$$('kv-mus');if(m)m.remove();const n=$$('kv-musnote');if(n)n.remove();MUS.page=0;return}
+  if(MUS.page!==p||!$$('kv-mus')){
+    const d=await musPage(p);if(i!==VV.i)return;
+    if(!d){cap.classList.remove('mus');return}
+    const old=$$('kv-mus');if(old)old.remove();const on=$$('kv-musnote');if(on)on.remove();
+    cap.insertAdjacentHTML('afterbegin',musHTML(d)+'<p class="kp-mus-note" id="kv-musnote">صفحة مصحف المدينة بخط مجمع الملك فهد · اضغطي كلمة لتنتقلي إلى آيتها</p>');
+    cap.classList.add('mus');MUS.page=p;musFit();
+  }
+  const m=$$('kv-mus');m.className='kp-mus tm-'+VV.tm;
+  m.querySelectorAll('.mw').forEach(w=>{const c=w.dataset.a===key;w.classList.toggle('ca',c);if(!c)w.classList.remove('on','done')});
+  const f=m.querySelector(`.mw.ca`);if(f){const line=f.parentElement;cap.scrollTop=Math.max(0,line.offsetTop-8)}
+}
+function musWord(cur,m){ // الكلمة الحالية في الصفحة: النص الإملائي قد يختلف قليلًا في عدّ الكلمات، فنقيس بالنسبة
+  const box=$$('kv-mus');if(!box)return;const a=ay(VV.i),ws=[...box.querySelectorAll(`.mw[data-a="${a.s}:${a.v}"]`)].filter(w=>+w.dataset.k>0);if(!ws.length)return;
+  const n=ws.length,j=m>1?Math.round(cur*(n-1)/(m-1)):0;
+  ws.forEach((w,k)=>{w.classList.toggle('on',k===j);w.classList.toggle('done',k<j)});
+  const on=ws[j],cap=$$('kv-cap');if(on&&cap){const l=on.parentElement,t=l.offsetTop;if(t+l.offsetHeight>cap.scrollTop+cap.clientHeight-8||t<cap.scrollTop)cap.scrollTop=t-8}
+}
+window.addEventListener('resize',()=>{if($$('kv-mus'))musFit()});
+document.addEventListener('click',e=>{const w=e.target.closest('#kv-mus .mw');if(!w)return;const [su,v]=w.dataset.a.split(':').map(Number);
+  const i=AYAT.findIndex((x,k)=>{const q=ay(k);return q.s===su&&q.v===v});if(i<0||i===VV.i)return;const was=VV.playing;vStopAll();VV.r=1;vShow(i);if(was)vPlay()});
 const ANIM_V=3;
 const vw=t=>[...t].filter(ch=>!/[ً-ٰٟۖ-ۭ]/.test(ch)).length+1;
 function vStopAll(){VV.playing=false;clearTimeout(VV.t);cancelAnimationFrame(VV.raf);try{vau.pause()}catch(e){};vSetBtn()}
@@ -531,6 +597,7 @@ function vShow(i){
   const n=$$('kv-num');if(n)n.textContent=`${sName(a.s)} · الآية ${ARn(a.v)}${VV.rep>1?` · المرة ${ARn(VV.r)} من ${ARn(VV.rep)}`:''}`;
   const bar=$$('kv-bar');if(bar)bar.style.width=((VV.i+1)/AYAT.length*100)+'%';
   const cap=$$('kv-cap');if(cap)cap.scrollTop=0;
+  musShow(VV.i);
   vMeaning();
 }
 // المعنى من التفسير الميسر، وكلمات الآية من مفردات المشهد
@@ -565,8 +632,9 @@ function vTick(){
     const f=Math.max(0,Math.min(1,(vau.currentTime/d-.04)/.9))*tot;
     let acc=0,cur=spans.length-1;for(let j=0;j<W.length;j++){acc+=W[j];if(f<acc){cur=j;break}}
     spans.forEach((s,j)=>{s.classList.toggle('on',j===cur);s.classList.toggle('done',j<cur)});
+    if($$('kv-mus')){musWord(cur,spans.length)}
     const on=spans[cur],cap=$$('kv-cap');
-    if(on&&cap&&(on.offsetTop>cap.scrollTop+cap.clientHeight-40||on.offsetTop<cap.scrollTop))cap.scrollTop=on.offsetTop-30;
+    if(!$$('kv-mus')&&on&&cap&&(on.offsetTop>cap.scrollTop+cap.clientHeight-40||on.offsetTop<cap.scrollTop))cap.scrollTop=on.offsetTop-30;
   }
   if(VV.playing)VV.raf=requestAnimationFrame(vTick);
 }
@@ -609,6 +677,7 @@ let renderVideo=function(){
    <div class="kp-vset">
      <label>المشهد<select id="kv-scenes">${SCENES.map((s,k)=>o(k,`${ARn(k+1)}. ${s.title.replace(/<[^>]+>/g,'')}`,-1)).join('')}</select></label>
      <label>القارئ<select id="kv-rec">${reciterOptions()}</select></label>
+     <label>المصحف<select id="kv-mus-s">${o('page','صفحة مصحف المدينة',VV.mus?'page':'text')}${o('text','نص الآية فقط',VV.mus?'page':'text')}</select></label>
      <label>نص الآية<select id="kv-tm">${o('show','ظاهر',VV.tm)}${o('reveal','يظهر مع التلاوة',VV.tm)}${o('hide','مخفي: اختبري حفظك',VV.tm)}</select></label>
      <label>معنى الآية<select id="kv-mean-s">${o(1,'يظهر (التفسير الميسر)',VV.mean?1:0)}${o(0,'مخفي',VV.mean?1:0)}</select></label>
      <label>تكرار كل آية<select id="kv-rep">${[1,2,3,5].map(n=>o(n,ARn(n)+' ×',VV.rep)).join('')}</select></label>
@@ -641,7 +710,8 @@ document.addEventListener('change',e=>{
   const id=e.target.id,v=e.target.value;if(!id||id.indexOf('kv-')!==0)return;
   if(id==='kv-scenes'){const was=VV.playing;vStopAll();VV.r=1;vShow(sIdx(SCENES[+v])[0]);if(was)vPlay();return}
   if(id==='kv-rec'){reciter=v;store.set('hadid-reciter',v);if(VV.playing)vPlay();return}
-  if(id==='kv-tm'){VV.tm=v;store.set('kp-vtm',v);const el=$$('kv-ayah');if(el)el.className='kp-ayah tm-'+v;return}
+  if(id==='kv-tm'){VV.tm=v;store.set('kp-vtm',v);const el=$$('kv-ayah');if(el)el.className='kp-ayah tm-'+v;const m=$$('kv-mus');if(m)m.className='kp-mus tm-'+v;return}
+  if(id==='kv-mus-s'){VV.mus=v==='page';store.set('kp-vmus',v);MUS.page=0;musShow(VV.i);return}
   if(id==='kv-mean-s'){VV.mean=v==='1';store.set('kp-vmean',VV.mean?'1':'0');vMeaning();return}
   if(id==='kv-rep'){VV.rep=+v;VV.r=1;store.set('kp-vrep',v);return}
   if(id==='kv-gap'){VV.gap=+v;store.set('kp-vgap',v);return}

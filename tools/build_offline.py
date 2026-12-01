@@ -6,7 +6,7 @@ import hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'.git', 'tools', '.github', 'tj'}  # tj/: تُحفظ السورة عند أول فحص لها
 SKIP_FILES = {'sw.js', 'README.md', 'index (1).html', 'juz1.html part one.html'}
-EXT = {'.html', '.js', '.json', '.css', '.png', '.svg', '.webmanifest', '.woff2'}
+EXT = {'.html', '.js', '.json', '.css', '.png', '.svg', '.webmanifest', '.woff2', '.woff'}
 files = {}
 for d, dirs, fs in os.walk(ROOT):
     dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)

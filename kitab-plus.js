@@ -561,7 +561,7 @@ async function musShow(i){
   }
   const m=$$('kv-mus');m.className='kp-mus tm-'+VV.tm;
   m.querySelectorAll('.mw').forEach(w=>{const c=w.dataset.a===key;w.classList.toggle('ca',c);if(!c)w.classList.remove('on','done')});
-  const f=m.querySelector(`.mw.ca`);if(f){const line=f.parentElement;cap.scrollTop=Math.max(0,line.offsetTop-8)}
+  const f=m.querySelector(`.mw.ca`);if(f){const line=f.parentElement,top=m.offsetTop;cap.scrollTop=line.offsetTop+line.offsetHeight<=top+cap.clientHeight-8?top-4:Math.max(0,line.offsetTop-8)} // الصفحة كاملة ما دامت الآية ظاهرة فيها
 }
 function musWord(cur,m){ // الكلمة الحالية في الصفحة: النص الإملائي قد يختلف قليلًا في عدّ الكلمات، فنقيس بالنسبة
   const box=$$('kv-mus');if(!box)return;const a=ay(VV.i),ws=[...box.querySelectorAll(`.mw[data-a="${a.s}:${a.v}"]`)].filter(w=>+w.dataset.k>0);if(!ws.length)return;

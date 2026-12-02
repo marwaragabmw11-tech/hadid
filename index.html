@@ -60,7 +60,12 @@ a.fcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tabs{display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;align-self:center;flex-wrap:wrap;justify-content:center}
 .tabs button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:700 .95rem var(--f-body);cursor:pointer;min-height:40px}
 .tabs button[aria-pressed="true"]{background:var(--gold);color:var(--paper)}
-.tabs a{color:var(--ink);border-radius:999px;padding:6px 16px;font:700 .95rem var(--f-body);min-height:40px}
+.tabs a.mtab{color:#fff;background:#1F6E4E;border-radius:999px;padding:6px 14px;font:700 .95rem var(--f-body);min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tabs a.mtab img{border-radius:5px}
+.feat .fcard.mcard{display:flex;flex-direction:row;align-items:center;gap:14px;border:2px solid #C9A23A;text-decoration:none;background:linear-gradient(135deg,#7A5A1E,#3E2C0C);grid-column:1/-1}
+.fcard.mcard img{flex:none;border-radius:12px;box-shadow:0 0 0 2px #FFD36B}
+.fcard.mcard .mt{display:flex;flex-direction:column;gap:2px}
+.feat .fcard.mcard b{color:#FFE3A1;font-size:1.3rem}
 .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mapnote{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:.9rem;margin:0}
 button.fcard{font:inherit;text-align:start;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;color:inherit;display:flex;flex-direction:column;gap:4px}
@@ -182,7 +187,7 @@ button.fcard:hover{border-color:var(--gold)}
   </section>
 
   <div class="feat">
-    <a class="fcard" href="mushaf.html" style="border-color:#B08A2E"><b>📖 المصحف وجهًا وجهًا</b><span>جديد: صفحات مصحف المدينة كاملة (٦٠٤ صفحة) تملأ الشاشة، مع التلاوة وتكرار الوجه، و«سمّعي» بإخفاء الكلمات، ومعنى أي كلمة وتفسيرها بلمسة</span></a>
+    <a class="fcard mcard" href="mushaf.html"><img src="mushaf-icon.svg" alt="" width="56" height="56"><span class="mt"><b>مصحف المدينة</b><span>جديد: صفحات المصحف كاملة (٦٠٤ صفحة) تملأ الشاشة وجهًا وجهًا، مع التلاوة وتكرار الوجه، و«سمّعي بصوتك» يتابعك كلمة كلمة، ومعنى أي كلمة وتفسيرها بلمسة</span></span></a>
     <a class="fcard" href="#tajweed" data-view="tajweed"><b>📘 تعلّمي التجويد</b><span>النون والميم الساكنتان، الغنّة، المدود، القلقلة، اللامات، الوقف — بأمثلة مسموعة وتدريب</span></a>
     <button class="fcard" data-view="video"><b>🎬 فيديو السور</b><span>قسم جديد: مشاهد كل سورة تتوالى بالصور مع صوت القارئ، وتُضاء كل كلمة عند قراءتها</span></button>
     <button class="fcard" data-view="map"><b>🗺 الخرائط الذهنية القصصية</b><span>قسم جديد: لكل سورة خريطة بالصور تحكي مشاهدها كقصة، بالترتيب</span></button>
@@ -196,7 +201,7 @@ button.fcard:hover{border-color:var(--gold)}
       <li>مراجعة تشكيل الآيات وعلامات الوقف على نص مصحف المدينة النبوية.</li>
     </ul></div>
 
-  <div class="tabs" role="group" aria-label="القسم" id="maps"><button data-view="books" aria-pressed="true">📖 كتب الحفظ</button><a href="mushaf.html" style="text-decoration:none;display:inline-grid;place-items:center">📜 المصحف</a><button data-view="map" aria-pressed="false">🗺 الخرائط الذهنية القصصية</button><button data-view="video" aria-pressed="false">🎬 فيديو السور</button><button data-view="tajweed" aria-pressed="false">📘 التجويد</button></div>
+  <div class="tabs" role="group" aria-label="القسم" id="maps"><button data-view="books" aria-pressed="true">📖 كتب الحفظ</button><a href="mushaf.html" class="mtab"><img src="mushaf-icon.svg" alt="" width="22" height="22">مصحف المدينة</a><button data-view="map" aria-pressed="false">🗺 الخرائط الذهنية القصصية</button><button data-view="video" aria-pressed="false">🎬 فيديو السور</button><button data-view="tajweed" aria-pressed="false">📘 التجويد</button></div>
   <p class="mapnote" id="vidnote" hidden>كل سورة هنا تفتح على الفيديو مباشرة: المشاهد تتوالى بالصور مع صوت القارئ الذي تختارينه، والآية مكتوبة تحت الصورة وتُضاء كل كلمة عند قراءتها. ويمكنك تكرار كل آية، وأخذ مهلة للترديد، وإخفاء النص لتختبري حفظك. يحتاج الفيديو اتصالًا بالإنترنت للصوت. السور المعلَّمة بـ«🎞 مشهد متحرك لكل آية» لكل آية فيها مشهد متحرك خاص بها، مثل سورة الانفطار.</p>
   <p class="mapnote" id="mapnote" hidden>كل سورة هنا تفتح على خريطتها مباشرة: في الوسط اسم السورة، ثم محطات مصوّرة بترتيب المشاهد، وتحت كل محطة بدايات آياتها. وفي الخريطة ثلاثة أوضاع: «الخريطة»، و«احكي القصة»، و«اختبري نفسك».</p>
   <h2 id="lt">السور بترتيب المصحف</h2>

@@ -558,7 +558,7 @@ async function musShow(i){
     const d=await musPage(p);if(i!==VV.i)return;
     if(!d){cap.classList.remove('mus');return}
     const old=$$('kv-mus');if(old)old.remove();const on=$$('kv-musnote');if(on)on.remove();
-    cap.insertAdjacentHTML('afterbegin',musHTML(d)+'<p class="kp-mus-note" id="kv-musnote">صفحة مصحف المدينة بخط مجمع الملك فهد · اضغطي كلمة لتنتقلي إلى آيتها · <a href="mushaf.html?p=${p}" style="color:#FFD36B">افتحي هذا الوجه في المصحف ←</a></p>');
+    cap.insertAdjacentHTML('afterbegin',musHTML(d)+'<p class="kp-mus-note" id="kv-musnote">صفحة مصحف المدينة بخط مجمع الملك فهد · اضغطي كلمة لتنتقلي إلى آيتها · <a href="mushaf.html?p=${p}" style="color:#FFD36B">افتحي هذا الوجه في مصحف المدينة ←</a></p>');
     cap.classList.add('mus');MUS.page=p;musFit();
   }
   const m=$$('kv-mus');m.className='kp-mus tm-'+VV.tm;

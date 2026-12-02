@@ -86,3 +86,14 @@ for s, d in out.items():
     json.dump(d, open(os.path.join(H, 'mushaf', 'm', '%d.json' % s), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(GL), 'معنى،', sum(len(v) for d in out.values() for v in d.values()), 'في', len(out), 'سورة؛ لم يوجد:', len(miss))
 for x in miss[:20]: print('  ', x)
+
+# نص كل آية مربوطًا بكلمات صفحات المصحف، للتسميع بالصوت: mushaf/t/<سورة>.json
+# لكل آية: [[رقم كلمة المصحف, الكلمة], ...]
+os.makedirs(os.path.join(H, 'mushaf', 't'), exist_ok=True)
+TX = {}
+for (s, a), t in AY.items():
+    T = toks(t); M = widx(T)
+    TX.setdefault(s, {})[str(a)] = [[M[i], T[i]] for i in range(len(T))]
+for s, d in TX.items():
+    json.dump(d, open(os.path.join(H, 'mushaf', 't', '%d.json' % s), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('نصوص التسميع:', len(TX), 'سورة')

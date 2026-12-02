@@ -502,7 +502,7 @@ const vcss=`
 .kp-cap{position:relative}
 .kp-cap.mus{max-height:min(72vh,860px);padding:10px 8px 12px}
 .kp-cap.mus .kp-ayah{display:none}
-.kp-mus{background:#FFFDF3;color:#141414;border-radius:6px;padding:6px 3% 4px;margin:0 auto 6px;box-shadow:0 0 0 3px #C9A23A,0 0 0 6px #FFFDF3,0 0 0 8px #8A6A2A;max-width:560px;direction:rtl}
+.kp-mus{background:#FFFDF3;color:#141414;border-radius:6px;padding:6px 3% 4px;margin:0 auto 6px;box-shadow:0 0 0 3px #C9A23A,0 0 0 6px #FFFDF3,0 0 0 8px #8A6A2A;max-width:min(560px,calc((72vh - 90px) / 1.5));direction:rtl}
 .kp-mus .mh{display:flex;justify-content:space-between;font:600 .78rem var(--f-body);color:#6A5A3A;border-bottom:1px solid #C9A23A;padding-bottom:2px;margin-bottom:4px}
 .kp-mus .mf{text-align:center;font:600 .78rem var(--f-body);color:#6A5A3A;border-top:1px solid #C9A23A;margin-top:4px;padding-top:2px}
 .kp-mus .ml{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;height:var(--lh);line-height:var(--lh)}

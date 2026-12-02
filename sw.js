@@ -5,7 +5,7 @@
    قائمة الملفات تُحدَّث تلقائيًا بالأمر:  python3 tools/build_offline.py */
 'use strict';
 const FILES=/*FILES*/{
-  "index.html":"a76eb86a65",
+  "index.html":"48fef0025f",
   "offline.js":"1a7714e9cf",
   "kitab-plus.js":"bcdfefe1e2",
   "tajweed-engine.js":"81c1a86880",
@@ -66,7 +66,7 @@ const FILES=/*FILES*/{
   "luqman.html":"61b67ebaa0",
   "maarij.html":"4923f3cd48",
   "maidah.html":"f661580353",
-  "maryam.html":"feb89e72cb",
+  "maryam.html":"d1137ed394",
   "masad.html":"1216e3e3df",
   "maun.html":"c68b847196",
   "muddathir.html":"3c1bd0417e",
@@ -109,7 +109,7 @@ const FILES=/*FILES*/{
   "sharh.html":"87527c9921",
   "shuara.html":"1b25d267c7",
   "shura.html":"c1f4c6b07b",
-  "surat-al-hadid.html":"b59e2fdec3",
+  "surat-al-hadid.html":"51a16e8b76",
   "taghabun.html":"3099ba7372",
   "taha.html":"7915c16d9c",
   "tahrim.html":"e3d674e03a",
@@ -127,7 +127,7 @@ const FILES=/*FILES*/{
   "yunus.html":"a3888fcf17",
   "yusuf.html":"ad47599809",
   "zalzala.html":"106f28d1ed",
-  "zukhruf.html":"1a00ad7939",
+  "zukhruf.html":"cd92dcf9cb",
   "zumar.html":"6a7bc2387f",
   "anim/100.js":"a968da5f29",
   "anim/101.js":"a8c6dfed12",

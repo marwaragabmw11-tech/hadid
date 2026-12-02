@@ -85,7 +85,59 @@ def units(p, font):
             first = False
             if last: out.append([key, 0, tok, w])
             else: n += 1; out.append([key, n, tok, w])
+    return reconcile(p, out, cm, hm, font)
+
+
+TWO_WORDS = {'13:37': 8}   # بعدما is written joined in the mushaf; the text has بعد ما
+
+
+def reconcile(p, us, cm, hm, font):
+    """make each ayah's word units match quran-qcf4: its quarter mark, its word count, its end marker"""
+    from collections import Counter
+    q = json.load(open(os.path.join(QCF4, 'pages', '%03d.json' % p), encoding='utf-8'))
+    qw, qq = Counter(), set()
+    for L in q['lines']:
+        for w in L['words']:
+            if w['type'] == 'word': qw[w['verse_key']] += 1
+            elif w['type'] == 'quarter': qq.add(w['verse_key'])
+    used = {ord(c) for u in us for c in u[2] if c != ' '}
+    out, i = [], 0
+    while i < len(us):
+        j = i
+        while j < len(us) and us[j][0] == us[i][0]: j += 1
+        G = [list(u) for u in us[i:j]]; key = G[0][0]; i = j
+        if key in qq and G[0][1] != -1 and len(G) > 1: G[0][1] = -1
+        if key not in qq and G[0][1] == -1: G[0][1] = 1
+        # the end marker missing from the text: the last unit is a word, the marker is the next free code
+        if G[-1][1] == 0 and sum(1 for u in G if u[1] != -1) == qw[key]:
+            c = ord(G[-1][2][-1]) + 1
+            if c in cm and c not in used:
+                G[-1][1] = 1; G.append([key, 0, chr(c), hm[cm[c]][0]]); used.add(c)
+                print(' [end marker %s added on p%d]' % (key, p), end='')
+        # a pause mark wide enough to look like a word: join the narrowest extra units to the word before them
+        while sum(1 for u in G if u[1] >= 1) > qw[key]:
+            ws = [k for k, u in enumerate(G) if u[1] >= 1 and k > 0 and G[k - 1][1] >= 1 and is_mark(font, u[2])]
+            if not ws: break
+            k = min(ws, key=lambda k: G[k][3])
+            print(' [%s: joined a unit of width %d on p%d]' % (key, G[k][3], p), end='')
+            G[k - 1][2] += ' ' + G[k][2]; G[k - 1][3] += G[k][3]; del G[k]
+        n = 0
+        for u in G:
+            if u[1] >= 1:
+                n += 1; u[1] = n
+                if TWO_WORDS.get(key) == n: n += 1     # one glyph for two words: the next word index is skipped
+        if n != qw[key]: print(' [%s: %d words, quran-qcf4 has %d, p%d]' % (key, n, qw[key], p), end='')
+        out += G
     return out
+
+
+def is_mark(font, tok):
+    """a pause mark: a small glyph drawn above the line"""
+    from fontTools.pens.boundsPen import BoundsPen
+    gs, cm = font.getGlyphSet(), font.getBestCmap()
+    if len(tok) != 1: return False
+    bp = BoundsPen(gs); gs[cm[ord(tok)]].draw(bp); b = bp.bounds
+    return bool(b) and b[1] > 300 and b[3] - b[1] < 1300
 
 
 def font_is_quarter(font, tok):
@@ -182,7 +234,7 @@ def page(p, idx):
             lines.append(L)
     for row in rows:
         for u in row:
-            if u[1] in (1, -1): idx.setdefault(u[0], p)
+            idx.setdefault(u[0], p)  # first page the ayah appears on
     widths = [sum(u[3] for u in row) for row in rows]
     json.dump({'p': p, 'j': 1 if p < 22 else min(30, (p - 2) // 20 + 1), 'l': lines},
               open(os.path.join(OUT, 'p%03d.json' % p), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

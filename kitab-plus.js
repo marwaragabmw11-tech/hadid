@@ -529,9 +529,9 @@ VV.mus=store.get('kp-vmus','page')==='page';
 /* ---------- صفحة مصحف المدينة: خطوط مجمع الملك فهد (QCF V2) لكل صفحة، ومواضع الكلمات في السطور ---------- */
 const MUS={idx:null,pages:{},fonts:{},page:0,p:null};
 const p3=n=>String(n).padStart(3,'0');
-function musIndex(){if(!MUS.idx)MUS.idx=fetch('mushaf/index.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({}));return MUS.idx}
+function musIndex(){if(!MUS.idx)MUS.idx=fetch('mushaf/index.json?v=2').then(r=>r.ok?r.json():{}).catch(()=>({}));return MUS.idx}
 function musFont(name,url){if(!MUS.fonts[name]){const f=new FontFace(name,`url(${url}) format('woff')`);MUS.fonts[name]=f.load().then(x=>{document.fonts.add(x);return true}).catch(()=>false)}return MUS.fonts[name]}
-function musPage(p){if(!MUS.pages[p])MUS.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=1`).then(r=>{if(!r.ok)throw 0;return r.json()}),musFont('qcf'+p,`mushaf/p${p3(p)}.woff`),musFont('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{MUS.pages[p]=null;return null});return MUS.pages[p]}
+function musPage(p){if(!MUS.pages[p])MUS.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`).then(r=>{if(!r.ok)throw 0;return r.json()}),musFont('qcf'+p,`mushaf/p${p3(p)}.woff`),musFont('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{MUS.pages[p]=null;return null});return MUS.pages[p]}
 const SNAMES=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
 const JUZ=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
 function musHTML(d){
@@ -574,7 +574,7 @@ function musWord(cur,m){ // الكلمة الحالية في الصفحة: ال�
 window.addEventListener('resize',()=>{if($$('kv-mus'))musFit()});
 async function musSave(){ // صفحات المصحف لآيات هذا الكتاب كله، تُحفظ على الجهاز مع التلاوة
   try{const idx=await musIndex(),ps=[...new Set(AYAT.map((x,i)=>{const q=ay(i);return idx[`${q.s}:${q.v}`]}).filter(Boolean))];
-    for(let k=0;k<ps.length;k+=4)await Promise.all(ps.slice(k,k+4).map(p=>Promise.all([fetch(`mushaf/p${p3(p)}.json?v=1`),fetch(`mushaf/p${p3(p)}.woff`)]).catch(()=>0)));
+    for(let k=0;k<ps.length;k+=4)await Promise.all(ps.slice(k,k+4).map(p=>Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`),fetch(`mushaf/p${p3(p)}.woff`)]).catch(()=>0)));
     return ps.length}catch(e){return 0}}
 document.addEventListener('click',e=>{const w=e.target.closest('#kv-mus .mw');if(!w)return;const [su,v]=w.dataset.a.split(':').map(Number);
   const i=AYAT.findIndex((x,k)=>{const q=ay(k);return q.s===su&&q.v===v});if(i<0||i===VV.i)return;const was=VV.playing;vStopAll();VV.r=1;vShow(i);if(was)vPlay()});

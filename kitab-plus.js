@@ -439,7 +439,8 @@ function dlStatus(){const st=$$('kp-dl-st');if(!st||!window.HadidOffline)return;
 async function dlAudio(){const st=$$('kp-dl-st'),H=window.HadidOffline;if(!st||!H||KP.dl)return;KP.dl=true;
   const u=allUrls();st.textContent=' جارٍ التنزيل…';
   try{const r=await H.cacheAudio(u,(d,t)=>{st.textContent=` جارٍ التنزيل: ${H.ARn(d)} من ${H.ARn(t)}`});
-    if(r.saved>=r.total)st.textContent=` ✓ نُزّلت التلاوة كاملة بصوت ${rName(reciter)}، وتعمل بدون إنترنت`;
+    st.textContent=' جارٍ حفظ صفحات المصحف…';const mp=await musSave();
+    if(r.saved>=r.total)st.textContent=` ✓ نُزّلت التلاوة كاملة بصوت ${rName(reciter)}${mp?' وصفحات المصحف':''}، وتعمل بدون إنترنت`;
     else if(r.blocked&&!r.saved)st.textContent=' تعذّر التنزيل: تأكدي من الاتصال بالإنترنت ثم أعيدي المحاولة.';
     else st.textContent=` نُزّل ${H.ARn(r.saved)} من ${H.ARn(r.total)} آية. أعيدي الضغط لإكمال الباقي.`}
   catch(e){st.textContent=' المتصفح لا يدعم الحفظ على الجهاز.'}
@@ -535,9 +536,9 @@ const JUZ=['','الأول','الثاني','الثالث','الرابع','الخ�
 function musHTML(d){
   const first=d.l.find(L=>L.w&&L.w.length),fs=first?+first.w[0][0].split(':')[0]:0;
   const rows=d.l.map(L=>{
-    if(L.h)return `<div class="msh" style="font-family:qcfbsml"><span>${String.fromCharCode(0x5C+L.h)} ${String.fromCharCode(0x5C)}</span></div>`;
+    if(L.h)return `<div class="msh" style="font-family:qcfbsml"><span>${L.g||String.fromCharCode(0x5C+L.h)} ${String.fromCharCode(0x5C)}</span></div>`;
     if(L.b)return `<div class="mbs" style="font-family:qcfbsml"><span style="direction:ltr;unicode-bidi:bidi-override">#"!</span></div>`;
-    return `<div class="ml">${L.w.map(([k,n,g])=>`<span class="mw" data-a="${k}" data-k="${n}">${esc(g)}</span>`).join('')}</div>`}).join('');
+    return `<div class="ml${L.c?' c':''}" data-c="${L.c?1:0}">${L.w.map(([k,n,g])=>`<span class="mw" data-a="${k}" data-k="${n}">${esc(g)}</span>`).join('')}</div>`}).join('');
   return `<div class="kp-mus tm-${VV.tm}" id="kv-mus"><div class="mh"><span>سورة ${esc(sName(fs))}</span><span>الجزء ${JUZ[d.j]||ARn(d.j)}</span></div><div class="mb" style="font-family:qcf${d.p}">${rows}</div><div class="mf">${ARn(d.p)}</div></div>`;
 }
 function musFit(){ // حجم الخط بحيث يملأ أطول سطر عرض الصفحة، كما في المصحف المطبوع
@@ -545,7 +546,7 @@ function musFit(){ // حجم الخط بحيث يملأ أطول سطر عرض �
   const probe=document.createElement('div');probe.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;font-family:${mb.style.fontFamily}`;document.body.appendChild(probe);
   let mx=0;mb.querySelectorAll('.ml').forEach(l=>{probe.innerHTML=l.innerHTML;mx=Math.max(mx,probe.scrollWidth)});probe.remove();
   if(!mx)return;const fs=Math.max(8,100*W/mx*.985);mb.style.fontSize=fs+'px';box.style.setProperty('--lh',(fs*1.95).toFixed(1)+'px');
-  mb.querySelectorAll('.ml').forEach(l=>{const w=[...l.children].reduce((a,c)=>a+c.offsetWidth,0);l.classList.toggle('c',w<W*.72)});
+  mb.querySelectorAll('.ml').forEach(l=>{const w=[...l.children].reduce((a,c)=>a+c.offsetWidth,0);l.classList.toggle('c',l.dataset.c==='1'||w<W*.72)});
 }
 async function musShow(i){
   const a=ay(i),key=`${a.s}:${a.v}`,cap=$$('kv-cap');if(!cap)return;
@@ -570,6 +571,10 @@ function musWord(cur,m){ // الكلمة الحالية في الصفحة: ال�
   const on=ws[j],cap=$$('kv-cap');if(on&&cap){const l=on.parentElement,t=l.offsetTop;if(t+l.offsetHeight>cap.scrollTop+cap.clientHeight-8||t<cap.scrollTop)cap.scrollTop=t-8}
 }
 window.addEventListener('resize',()=>{if($$('kv-mus'))musFit()});
+async function musSave(){ // صفحات المصحف لآيات هذا الكتاب كله، تُحفظ على الجهاز مع التلاوة
+  try{const idx=await musIndex(),ps=[...new Set(AYAT.map((x,i)=>{const q=ay(i);return idx[`${q.s}:${q.v}`]}).filter(Boolean))];
+    for(let k=0;k<ps.length;k+=4)await Promise.all(ps.slice(k,k+4).map(p=>Promise.all([fetch(`mushaf/p${p3(p)}.json?v=1`),fetch(`mushaf/p${p3(p)}.woff`)]).catch(()=>0)));
+    return ps.length}catch(e){return 0}}
 document.addEventListener('click',e=>{const w=e.target.closest('#kv-mus .mw');if(!w)return;const [su,v]=w.dataset.a.split(':').map(Number);
   const i=AYAT.findIndex((x,k)=>{const q=ay(k);return q.s===su&&q.v===v});if(i<0||i===VV.i)return;const was=VV.playing;vStopAll();VV.r=1;vShow(i);if(was)vPlay()});
 const ANIM_V=3;

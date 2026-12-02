@@ -159,18 +159,14 @@ window.addEventListener('resize',()=>fit());
 
 /* ---------- التسميع ---------- */
 function setHide(v){S.hide=v;$('b-hide').setAttribute('aria-pressed',v);$('pg').classList.toggle('hide',v);
-  if(v){$('pg').querySelectorAll('.mw').forEach(w=>delete w.dataset.peek);$('pg').querySelectorAll('.mw').forEach(w=>{if(+w.dataset.k>0)w.classList.add('h')});toast('الكلمات مخفية: اضغطي كلمة لتظهر، أو استمعي فتظهر مع التلاوة')}}
+  if(v){$('pg').querySelectorAll('.mw').forEach(w=>{if(+w.dataset.k>0)w.classList.add('h')});toast('الكلمات مخفية: اضغطي كلمة لتظهر، أو استمعي فتظهر مع التلاوة')}}
 $('b-hide').onclick=()=>setHide(!S.hide);
 $('b-mean').onclick=()=>{S.mean=!S.mean;store.set('mushaf-mean',S.mean?'1':'0');$('b-mean').setAttribute('aria-pressed',S.mean);$('pg').classList.toggle('mn',S.mean)};
 $('b-mean').setAttribute('aria-pressed',S.mean);
 
 $('pg').addEventListener('click',e=>{
   const w=e.target.closest('.mw');if(!w)return;
-  if(S.hide&&w.classList.contains('h')){ // كشف الكلمة، وما قبلها في الآية نفسها إن ضغطتِ مرتين
-    const a=w.dataset.a,k=+w.dataset.k;
-    if(w.dataset.peek==='1'){$('pg').querySelectorAll(`.mw[data-a="${a}"]`).forEach(x=>{if(+x.dataset.k<=k)x.classList.remove('h')})}
-    else{w.classList.remove('h');w.dataset.peek='1'}
-    return}
+  if(S.hide&&w.classList.contains('h')){w.classList.remove('h');return} // في التسميع: اللمس يكشف الكلمة، ولمسها بعد ظهورها يفتح معناها
   openAyah(w.dataset.a,+w.dataset.k);
 });
 

@@ -77,7 +77,7 @@ const FILES=/*FILES*/{
   "mumtahana.html":"c4ec83b9ed",
   "munafiqun.html":"34ccf6ce31",
   "mursalat.html":"0e5078992f",
-  "mushaf.html":"032492aae4",
+  "mushaf.html":"733947bb24",
   "mutaffifin.html":"f243048ebb",
   "muzzammil.html":"de780668a0",
   "naba.html":"53345aa4b0",

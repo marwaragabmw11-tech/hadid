@@ -545,7 +545,7 @@ function musHTML(d){
 function musFit(){ // حجم الخط بحيث يملأ أطول سطر عرض الصفحة، كما في المصحف المطبوع
   const box=$$('kv-mus');if(!box)return;const mb=box.querySelector('.mb'),W=mb.clientWidth;if(!W)return;
   const probe=document.createElement('div');probe.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;font-family:${mb.style.fontFamily}`;document.body.appendChild(probe);
-  let mx=0;mb.querySelectorAll('.ml').forEach(l=>{probe.innerHTML=l.innerHTML;mx=Math.max(mx,probe.scrollWidth)});probe.remove();
+  let mx=0;mb.querySelectorAll('.ml').forEach(l=>{probe.innerHTML=l.innerHTML;mx=Math.max(mx,probe.scrollWidth+(l.dataset.c==='1'?25*(l.children.length-1):0))});probe.remove();
   if(!mx)return;const fs=Math.max(8,100*W/mx*.985);mb.style.fontSize=fs+'px';box.style.setProperty('--lh',(fs*1.95).toFixed(1)+'px');
   mb.querySelectorAll('.ml').forEach(l=>{const w=[...l.children].reduce((a,c)=>a+c.offsetWidth,0);l.classList.toggle('c',l.dataset.c==='1'||w<W*.72)});
 }
@@ -558,7 +558,7 @@ async function musShow(i){
     const d=await musPage(p);if(i!==VV.i)return;
     if(!d){cap.classList.remove('mus');return}
     const old=$$('kv-mus');if(old)old.remove();const on=$$('kv-musnote');if(on)on.remove();
-    cap.insertAdjacentHTML('afterbegin',musHTML(d)+'<p class="kp-mus-note" id="kv-musnote">صفحة مصحف المدينة بخط مجمع الملك فهد · اضغطي كلمة لتنتقلي إلى آيتها</p>');
+    cap.insertAdjacentHTML('afterbegin',musHTML(d)+'<p class="kp-mus-note" id="kv-musnote">صفحة مصحف المدينة بخط مجمع الملك فهد · اضغطي كلمة لتنتقلي إلى آيتها · <a href="mushaf.html?p=${p}" style="color:#FFD36B">افتحي هذا الوجه في المصحف ←</a></p>');
     cap.classList.add('mus');MUS.page=p;musFit();
   }
   const m=$$('kv-mus');m.className='kp-mus tm-'+VV.tm;

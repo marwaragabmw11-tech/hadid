@@ -60,6 +60,7 @@ a.fcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tabs{display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;align-self:center;flex-wrap:wrap;justify-content:center}
 .tabs button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:700 .95rem var(--f-body);cursor:pointer;min-height:40px}
 .tabs button[aria-pressed="true"]{background:var(--gold);color:var(--paper)}
+.tabs a{color:var(--ink);border-radius:999px;padding:6px 16px;font:700 .95rem var(--f-body);min-height:40px}
 .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mapnote{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:.9rem;margin:0}
 button.fcard{font:inherit;text-align:start;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;color:inherit;display:flex;flex-direction:column;gap:4px}
@@ -181,6 +182,7 @@ button.fcard:hover{border-color:var(--gold)}
   </section>
 
   <div class="feat">
+    <a class="fcard" href="mushaf.html" style="border-color:#B08A2E"><b>📖 المصحف وجهًا وجهًا</b><span>جديد: صفحات مصحف المدينة كاملة (٦٠٤ صفحة) تملأ الشاشة، مع التلاوة وتكرار الوجه، و«سمّعي» بإخفاء الكلمات، ومعنى أي كلمة وتفسيرها بلمسة</span></a>
     <a class="fcard" href="#tajweed" data-view="tajweed"><b>📘 تعلّمي التجويد</b><span>النون والميم الساكنتان، الغنّة، المدود، القلقلة، اللامات، الوقف — بأمثلة مسموعة وتدريب</span></a>
     <button class="fcard" data-view="video"><b>🎬 فيديو السور</b><span>قسم جديد: مشاهد كل سورة تتوالى بالصور مع صوت القارئ، وتُضاء كل كلمة عند قراءتها</span></button>
     <button class="fcard" data-view="map"><b>🗺 الخرائط الذهنية القصصية</b><span>قسم جديد: لكل سورة خريطة بالصور تحكي مشاهدها كقصة، بالترتيب</span></button>
@@ -194,7 +196,7 @@ button.fcard:hover{border-color:var(--gold)}
       <li>مراجعة تشكيل الآيات وعلامات الوقف على نص مصحف المدينة النبوية.</li>
     </ul></div>
 
-  <div class="tabs" role="group" aria-label="القسم" id="maps"><button data-view="books" aria-pressed="true">📖 كتب الحفظ</button><button data-view="map" aria-pressed="false">🗺 الخرائط الذهنية القصصية</button><button data-view="video" aria-pressed="false">🎬 فيديو السور</button><button data-view="tajweed" aria-pressed="false">📘 التجويد</button></div>
+  <div class="tabs" role="group" aria-label="القسم" id="maps"><button data-view="books" aria-pressed="true">📖 كتب الحفظ</button><a href="mushaf.html" style="text-decoration:none;display:inline-grid;place-items:center">📜 المصحف</a><button data-view="map" aria-pressed="false">🗺 الخرائط الذهنية القصصية</button><button data-view="video" aria-pressed="false">🎬 فيديو السور</button><button data-view="tajweed" aria-pressed="false">📘 التجويد</button></div>
   <p class="mapnote" id="vidnote" hidden>كل سورة هنا تفتح على الفيديو مباشرة: المشاهد تتوالى بالصور مع صوت القارئ الذي تختارينه، والآية مكتوبة تحت الصورة وتُضاء كل كلمة عند قراءتها. ويمكنك تكرار كل آية، وأخذ مهلة للترديد، وإخفاء النص لتختبري حفظك. يحتاج الفيديو اتصالًا بالإنترنت للصوت. السور المعلَّمة بـ«🎞 مشهد متحرك لكل آية» لكل آية فيها مشهد متحرك خاص بها، مثل سورة الانفطار.</p>
   <p class="mapnote" id="mapnote" hidden>كل سورة هنا تفتح على خريطتها مباشرة: في الوسط اسم السورة، ثم محطات مصوّرة بترتيب المشاهد، وتحت كل محطة بدايات آياتها. وفي الخريطة ثلاثة أوضاع: «الخريطة»، و«احكي القصة»، و«اختبري نفسك».</p>
   <h2 id="lt">السور بترتيب المصحف</h2>

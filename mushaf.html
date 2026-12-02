@@ -343,7 +343,9 @@ $('b-set').onclick=()=>{
    <label class="f">بعد آخر الوجه <select id="st-c">${o('0','توقّفي',store.get('mushaf-cont','0'))}${o('1','انتقلي إلى الوجه التالي',store.get('mushaf-cont','0'))}</select></label>
    <label class="f">المظهر <select id="st-t">${o('light','فاتح',store.get('mushaf-theme','light'))}${o('dark','داكن',store.get('mushaf-theme','light'))}</select></label>
    <div class="row"><button class="ib" id="st-dl">⬇ احفظي صفحات هذا الجزء للعمل بدون إنترنت</button></div><p class="note" id="st-dln"></p>
+   <div class="row"><button class="ib" id="st-up">↻ حدّثي التطبيق إلى آخر إصدار</button></div>
    <p class="note">الصفحات بخط مصحف المدينة النبوية من مجمع الملك فهد (رواية حفص). معاني الكلمات من كتب المكتبة، وهي مأخوذة من التفسير الميسر. تمييز الكلمة أثناء التلاوة تقريبي.</p>`);
+  $('st-up').onclick=()=>{if(window.HadidOffline&&HadidOffline.refresh)HadidOffline.refresh();else location.reload()};
   $('st-r').onchange=e=>{S.reciter=e.target.value;store.set('hadid-reciter',S.reciter)};
   $('st-a').onchange=e=>{S.repA=+e.target.value;store.set('mushaf-repa',S.repA)};
   $('st-p').onchange=e=>{S.repP=+e.target.value;store.set('mushaf-repp',S.repP)};

@@ -6,7 +6,7 @@
 'use strict';
 const FILES=/*FILES*/{
   "index.html":"0a23832635",
-  "offline.js":"10f9a10e38",
+  "offline.js":"52d32c1b5d",
   "kitab-plus.js":"817c3839c9",
   "tajweed-engine.js":"81c1a86880",
   "anim/lib.js":"53cdffeac6",
@@ -78,7 +78,7 @@ const FILES=/*FILES*/{
   "munafiqun.html":"847e1ff4fd",
   "mursalat.html":"90d99a8bc7",
   "mushaf-icon.svg":"c1b1d7235d",
-  "mushaf.html":"872e1addfa",
+  "mushaf.html":"53b893a63e",
   "mutaffifin.html":"50e6250daa",
   "muzzammil.html":"54e1631bc7",
   "naba.html":"deae60fb24",
@@ -308,7 +308,9 @@ async function cacheFonts(){
 }
 
 async function sha10(buf){try{const h=await crypto.subtle.digest('SHA-1',buf);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}catch(e){return ''}}
-async function syncFiles(){
+let SYNCING=null;
+function syncFiles(){if(!SYNCING)SYNCING=doSync().finally(()=>{SYNCING=null});return SYNCING}
+async function doSync(){
   const c=await caches.open(C_FILES);
   let old={};try{const m=await c.match(META);if(m)old=await m.json()}catch(e){}
   const list=Object.keys(FILES),total=list.length;let done=0,failed=0;
@@ -333,8 +335,10 @@ async function syncFiles(){
   tell({type:failed?'hadid-partial':'hadid-ready',done:total-failed,total});
 }
 
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([syncFiles(),cacheFonts()]))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// التثبيت فوري: لا ننتظر حفظ المكتبة كلها، فيتولّى الإصدار الجديد الصفحات حالًا،
+// ثم يُحفظ ما تغيّر في الخلفية (وتطلبه الصفحات أيضًا برسالة hadid-status)
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim().then(()=>{syncFiles();cacheFonts()}))});
 
 async function trimAudio(c){const ks=await c.keys();if(ks.length>AUDIO_MAX)for(const k of ks.slice(0,ks.length-AUDIO_MAX))await c.delete(k)}
 
@@ -366,7 +370,8 @@ async function site(req){
   const fromCache=()=>c.match(key,{ignoreSearch:true});
   // نسأل الخادم دائمًا عن أحدث نسخة (لا نكتفي بذاكرة المتصفح المؤقتة)، فيصل كل تحديث فور نشره
   const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r.ok&&req.method==='GET'){const clean=key.split('?')[0];c.put(clean,r.clone())}return r});
-  const timeout=new Promise(res=>setTimeout(res,4000));
+  const page=req.mode==='navigate'||/\.(html|js|json)$/.test(u.pathname)||u.pathname.endsWith('/');
+  const timeout=new Promise(res=>setTimeout(res,page?9000:4000)); // الصفحات والبرامج: ننتظر الخادم أطول قبل اللجوء للنسخة المحفوظة
   try{const r=await Promise.race([net,timeout]);if(r)return r}catch(e){}
   const hit=await fromCache();if(hit)return hit;
   try{return await net}catch(e){}
@@ -379,6 +384,7 @@ self.addEventListener('fetch',e=>{
   if(u.hostname.endsWith('everyayah.com'))return e.respondWith(audio(req));
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com')return e.respondWith(font(req));
   if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/npm/onnxruntime-web@'))return e.respondWith(model(req));
+  if(u.origin===self.location.origin&&u.pathname.endsWith('/version.json'))return; // رقم الإصدار يُسأل عنه الخادم مباشرة
   if(u.origin===self.location.origin&&req.url.startsWith(base))return e.respondWith(site(req));
 });
 

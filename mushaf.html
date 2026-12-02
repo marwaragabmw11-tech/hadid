@@ -42,13 +42,13 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .nav:hover{opacity:.9}@media (pointer:coarse){.nav{display:none}}.nav.nx{left:0}.nav.pv{right:0}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
 /* اللوحات */
-.sheet{position:fixed;inset:auto 0 0 0;max-height:78dvh;background:var(--paper);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);z-index:20;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease}
+.sheet{position:fixed;inset:0 0 auto 0;max-height:calc(100dvh - 80px);background:var(--paper);border-bottom:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 8px 30px rgba(0,0,0,.22);z-index:20;display:flex;flex-direction:column;transform:translateY(-105%);transition:transform .22s ease;padding-top:env(safe-area-inset-top)}
 .sheet.open{transform:none}
 .sh-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
 .sh-b{overflow:auto;padding:10px 16px 18px;line-height:1.9}
 .sh-b h4{margin:10px 0 4px;color:var(--gold);font-size:.9rem}
 .gls{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
-.gls dt{color:var(--blue);font-weight:700}.gls dd{margin:0}
+.gls dt{color:var(--blue);font-weight:700;cursor:pointer}.gls dd{margin:0}
 .gls .me{background:rgba(28,95,168,.10);border-radius:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -61,37 +61,46 @@ select,input[type=number]{border:1px solid var(--line);background:var(--paper);b
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:15;display:none}.scrim.open{display:block}
 .ib.voice{background:#1F6E4E;border-color:#1F6E4E;color:#fff}
 .lnk{text-decoration:none;color:inherit}
-.vbar{position:fixed;inset:auto 8px calc(62px + env(safe-area-inset-bottom)) 8px;z-index:12;background:#1F6E4E;color:#fff;border-radius:14px;padding:6px 8px 6px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-weight:600;font-size:.9rem}
+.vbar{margin:0 8px 6px;background:#1F6E4E;color:#fff;border-radius:12px;padding:5px 8px 5px 12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
 .vbar[hidden]{display:none}.vbar span{flex:1}.vbar .ib{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff;height:32px}
 .vbar.bad{background:#8A2B36}
-.valert{position:fixed;inset:56px 10px auto 10px;z-index:13;background:#B23A48;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;line-height:1.7;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.valert{position:fixed;inset:8px 10px auto 10px;z-index:13;background:#B23A48;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;line-height:1.7;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .valert[hidden]{display:none}
 .vx .mw.h{color:transparent!important;background:linear-gradient(transparent 70%,rgba(176,138,46,.28) 70%)}
 .mw.ok{color:#1F6E4E!important;background:transparent}
 .mw.err{color:#B23A48!important;background:rgba(178,58,72,.14)}
 .mw.hint{color:#B08A2E!important;background:rgba(176,138,46,.16)}
-.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:999px;font-size:.85rem;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:999px;font-size:.85rem;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:.92}
-#hadid-offline-chip{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+#hadid-offline-chip{bottom:auto!important;top:108px}
+
+header{flex:none;background:var(--paper);border-bottom:1px solid var(--line);z-index:5}
+header .bar{border-bottom:0}
+.bar.tools{padding-top:0;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:space-between}
+.bar.tools::-webkit-scrollbar{display:none}
+.bar.tools .ib{flex:1 1 auto;height:38px;padding:0 8px}
+.ib.mean{background:#1C5FA8;border-color:#1C5FA8;color:#fff}
+body{padding-bottom:max(4px,env(safe-area-inset-bottom))}
 @media (min-width:700px){.pg.frame{box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(0,0,0,.08)}}
 </style></head><body>
+<header id="hdr">
 <div class="bar top">
-  <button class="ib" id="b-menu" aria-label="الفهرس">☰</button>
+  <button class="ib" id="b-menu" aria-label="الفهرس: السور والأجزاء">☰</button>
   <div class="ttl"><span id="t-juz">…</span><span id="t-sur"></span></div>
+  <button class="ib" id="b-page" title="انتقلي إلى صفحة"><span>صفحة <b id="t-pn">١</b></span></button>
   <button class="ib" id="b-set" aria-label="الإعدادات">⚙</button>
-  <a class="ib lnk" href="index.html" aria-label="المكتبة">المكتبة</a>
 </div>
-<main id="main"><button class="nav pv" id="b-prev" aria-label="الصفحة السابقة">›</button><div class="pg frame" id="pg"></div><button class="nav nx" id="b-next" aria-label="الصفحة التالية">‹</button></main>
-<div class="bar bot">
+<div class="bar tools">
   <button class="ib play" id="b-play">▶ استمعي</button>
-  <button class="ib voice" id="b-voice" title="سمّعي الوجه بصوتك، والمصحف يتابعك كلمة كلمة">🎙 سمّعي بصوتك</button>
-  <button class="ib" id="b-hide" aria-pressed="false" title="أخفي كلمات الوجه">أخفي الكلمات</button>
-  <button class="ib" id="b-mean" aria-pressed="true" title="لوّني الكلمات التي لها معنى">معاني</button>
-  <button class="ib" id="b-page" title="انتقلي إلى صفحة"><b id="t-pn">١</b></button>
+  <button class="ib voice" id="b-voice" title="سمّعي الوجه بصوتك، والمصحف يتابعك كلمة كلمة">🎙 سمّعي</button>
+  <button class="ib" id="b-hide" aria-pressed="false" title="أخفي كلمات الوجه">أخفي</button>
+  <button class="ib mean" id="b-mean" title="معاني كلمات هذا الوجه">📖 المعاني</button>
 </div>
+<div class="vbar" id="vbar" hidden><span id="vst">أستمع إليكِ…</span><button class="ib" id="v-hint">تلميح</button><button class="ib" id="v-stop">■ إيقاف</button></div>
+</header>
+<main id="main"><button class="nav pv" id="b-prev" aria-label="الصفحة السابقة">›</button><div class="pg frame" id="pg"></div><button class="nav nx" id="b-next" aria-label="الصفحة التالية">‹</button></main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-h"><span id="sh-t"></span><button class="ib" id="sh-x" aria-label="إغلاق">✕</button></div><div class="sh-b" id="sh-b"></div></div>
-<div class="vbar" id="vbar" hidden><span id="vst">أستمع إليكِ…</span><button class="ib" id="v-hint">تلميح</button><button class="ib" id="v-stop">■ إيقاف</button></div>
 <div class="valert" id="valert" hidden></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -177,8 +186,14 @@ window.addEventListener('resize',()=>fit());
 function setHide(v){S.hide=v;$('b-hide').setAttribute('aria-pressed',v);$('pg').classList.toggle('hide',v);
   if(v){$('pg').querySelectorAll('.mw').forEach(w=>{if(+w.dataset.k>0)w.classList.add('h')});toast('الكلمات مخفية: اضغطي كلمة لتظهر، أو استمعي فتظهر مع التلاوة')}}
 $('b-hide').onclick=()=>setHide(!S.hide);
-$('b-mean').onclick=()=>{S.mean=!S.mean;store.set('mushaf-mean',S.mean?'1':'0');$('b-mean').setAttribute('aria-pressed',S.mean);$('pg').classList.toggle('mn',S.mean)};
-$('b-mean').setAttribute('aria-pressed',S.mean);
+$('b-mean').onclick=pageMeanings;
+async function pageMeanings(){ // كل معاني كلمات هذا الوجه، آية آية
+  const d=S.data;if(!d)return;const ks=keysOf(d),ss=[...new Set(ks.map(k=>+k.split(':')[0]))];
+  const M={};(await Promise.all(ss.map(meanings))).forEach((m,i)=>M[ss[i]]=m);
+  const rows=ks.map(k=>{const [s,a]=k.split(':').map(Number),g=(M[s]||{})[a]||[];if(!g.length)return '';
+    return `<h4><button class="ib" data-ay="${k}">سورة ${SNAMES[s-1]} · الآية ${AR(a)} ← التفسير</button></h4><dl class="gls">${g.map(x=>`<dt data-w="${k}:${x[0]}:${x[1]}">${esc(x[2])}</dt><dd>${esc(x[3])}</dd>`).join('')}</dl>`}).join('');
+  sheet(`معاني كلمات الوجه ${AR(S.p)}`,rows||'<p>لا توجد كلمات مشروحة في هذا الوجه بعد.</p><p class="note">اضغطي أي كلمة في الصفحة لتري تفسير آيتها.</p>');
+}
 
 $('pg').addEventListener('click',e=>{
   const w=e.target.closest('.mw');if(!w)return;
@@ -201,7 +216,12 @@ async function openAyah(key,k){
      <h4>التفسير الميسر</h4><p>${esc(t[a-1]||'لم يُحمَّل التفسير. تأكدي من الاتصال بالإنترنت.')}</p>
      <div class="row"><button class="ib" data-act="ayah" data-k="${key}">▶ استمعي للآية</button><button class="ib" data-act="from" data-k="${key}">▶ من هنا إلى آخر الوجه</button>${book?`<a class="ib" href="${book}">📖 كتاب السورة: المشهد ومفاتيح الحفظ</a>`:''}</div>`);
 }
-$('sh-b').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+$('sh-b').addEventListener('click',e=>{
+  const ay=e.target.closest('[data-ay]');if(ay){openAyah(ay.dataset.ay,0);return}
+  const dw=e.target.closest('dt[data-w]');if(dw){const [s,a,k,n]=dw.dataset.w.split(':').map(Number);closeSheet();
+    $('pg').querySelectorAll('.mw').forEach(w=>{const on=w.dataset.a===`${s}:${a}`&&+w.dataset.k>=k&&+w.dataset.k<k+n;w.classList.toggle('pick',on)});
+    setTimeout(()=>$('pg').querySelectorAll('.mw.pick').forEach(w=>w.classList.remove('pick')),3000);return}
+  const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='ayah'){closeSheet();playKeys([b.dataset.k],true)}
   if(b.dataset.act==='from'){closeSheet();const ks=keysOf(S.data);playKeys(ks.slice(ks.indexOf(b.dataset.k)),false)}
 });
@@ -277,19 +297,19 @@ async function vStart(){
   stop();closeSheet();
   V.E=await buildE();V.p=0;V.ok=0;V.err=0;if(!V.E.length)return;
   const pg=$('pg');pg.classList.add('vx');pg.querySelectorAll('.mw').forEach(w=>{w.classList.remove('ok','err','hint');if(+w.dataset.k>0)w.classList.add('h')});
-  $('vbar').hidden=false;$('b-voice').textContent='■ أوقفي';
+  $('vbar').hidden=false;fit();$('b-voice').textContent='■ أوقفي';
   const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=false;r.maxAlternatives=1;
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)feed(e.results[i][0].transcript)};
   r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;
     const denied='لم يُسمح باستخدام الميكروفون. اسمحي للمتصفح بالوصول إليه ثم حاولي مرة أخرى. وإن كنتِ داخل تطبيق Claude فافتحي الصفحة من رابطها في Chrome.';
     const msg={'not-allowed':denied,'service-not-allowed':denied,'network':'التعرّف على الصوت يحتاج اتصالًا بالإنترنت.','audio-capture':'لم يُعثر على ميكروفون في هذا الجهاز.'}[e.error]||('توقف الاستماع: '+e.error);
-    vStop();vSet(msg,true);$('b-voice').textContent='🎙 سمّعي بصوتك'};
+    vStop();vSet(msg,true);$('b-voice').textContent='🎙 سمّعي'};
   r.onend=()=>{if(V.on&&V.rec===r){try{r.start()}catch(e){}}};
   try{r.start()}catch(e){vSet('تعذّر تشغيل الميكروفون.',true);return}
-  V.rec=r;V.on=true;vSet('أستمع إليكِ… ابدئي من '+vLabel(V.E[0]));
+  V.rec=r;V.on=true;fit();vSet('أستمع إليكِ… ابدئي من '+vLabel(V.E[0]));
 }
-function vEnd(msg){vStop();$('b-voice').textContent='🎙 سمّعي بصوتك';vSet(msg,V.err>0)}
-function vClose(){vStop();$('vbar').hidden=true;$('valert').hidden=true;$('b-voice').textContent='🎙 سمّعي بصوتك';const pg=$('pg');pg.classList.remove('vx');pg.querySelectorAll('.mw').forEach(w=>w.classList.remove('ok','err','hint'))}
+function vEnd(msg){vStop();$('b-voice').textContent='🎙 سمّعي';vSet(msg,V.err>0)}
+function vClose(){vStop();$('vbar').hidden=true;fit();$('valert').hidden=true;$('b-voice').textContent='🎙 سمّعي';const pg=$('pg');pg.classList.remove('vx');pg.querySelectorAll('.mw').forEach(w=>w.classList.remove('ok','err','hint'))}
 function vDone(){vEnd(`أحسنتِ! انتهى الوجه: ${AR(V.ok)} كلمة صحيحة، و${AR(V.err)} ${V.err===1?'خطأ':'أخطاء'}.`)}
 function feed(text){
   const ws=text.split(/\s+/).map(nrm).filter(Boolean),E=V.E;
@@ -317,7 +337,7 @@ $('b-menu').onclick=()=>menu('s');
 $('b-page').onclick=()=>menu('p');
 async function menu(tab){
   const idx=await index();
-  const tabs=`<div class="tabs"><button class="ib" data-tab="s" aria-pressed="${tab==='s'}">السور</button><button class="ib" data-tab="j" aria-pressed="${tab==='j'}">الأجزاء</button><button class="ib" data-tab="p" aria-pressed="${tab==='p'}">رقم الصفحة</button></div>`;
+  const tabs=`<div class="row"><a class="ib lnk" href="index.html">↩ المكتبة: كتب السور والفيديو</a></div><div class="tabs"><button class="ib" data-tab="s" aria-pressed="${tab==='s'}">السور</button><button class="ib" data-tab="j" aria-pressed="${tab==='j'}">الأجزاء</button><button class="ib" data-tab="p" aria-pressed="${tab==='p'}">رقم الصفحة</button></div>`;
   let body='';
   if(tab==='s')body=`<div class="list">${SNAMES.map((n,i)=>{const p=idx[`${i+1}:1`];return `<button data-go="${p}">${AR(i+1)}. ${n}<span>ص ${AR(p)}</span></button>`}).join('')}</div>`;
   if(tab==='j')body=`<div class="list">${JUZ.slice(1).map((n,i)=>`<button data-go="${juzStart(i+1)}">الجزء ${n}<span>ص ${AR(juzStart(i+1))}</span></button>`).join('')}</div>`;
@@ -341,11 +361,13 @@ $('b-set').onclick=()=>{
    <label class="f">تكرار كل آية <select id="st-a">${[1,2,3,5,10].map(n=>o(n,AR(n)+' ×',S.repA)).join('')}</select></label>
    <label class="f">تكرار الوجه كله <select id="st-p">${[1,2,3,5,10,0].map(n=>o(n,n?AR(n)+' ×':'بلا توقف',S.repP)).join('')}</select></label>
    <label class="f">بعد آخر الوجه <select id="st-c">${o('0','توقّفي',store.get('mushaf-cont','0'))}${o('1','انتقلي إلى الوجه التالي',store.get('mushaf-cont','0'))}</select></label>
+   <label class="f">الكلمات التي لها معنى <select id="st-m">${o('1','ملوّنة بالأزرق',S.mean?'1':'0')}${o('0','بلا تلوين',S.mean?'1':'0')}</select></label>
    <label class="f">المظهر <select id="st-t">${o('light','فاتح',store.get('mushaf-theme','light'))}${o('dark','داكن',store.get('mushaf-theme','light'))}</select></label>
    <div class="row"><button class="ib" id="st-dl">⬇ احفظي صفحات هذا الجزء للعمل بدون إنترنت</button></div><p class="note" id="st-dln"></p>
    <div class="row"><button class="ib" id="st-up">↻ حدّثي التطبيق إلى آخر إصدار</button></div>
    <p class="note">الصفحات بخط مصحف المدينة النبوية من مجمع الملك فهد (رواية حفص). معاني الكلمات من كتب المكتبة، وهي مأخوذة من التفسير الميسر. تمييز الكلمة أثناء التلاوة تقريبي.</p>`);
   $('st-up').onclick=()=>{if(window.HadidOffline&&HadidOffline.refresh)HadidOffline.refresh();else location.reload()};
+  $('st-m').onchange=e=>{S.mean=e.target.value==='1';store.set('mushaf-mean',S.mean?'1':'0');$('pg').classList.toggle('mn',S.mean)};
   $('st-r').onchange=e=>{S.reciter=e.target.value;store.set('hadid-reciter',S.reciter)};
   $('st-a').onchange=e=>{S.repA=+e.target.value;store.set('mushaf-repa',S.repA)};
   $('st-p').onchange=e=>{S.repP=+e.target.value;store.set('mushaf-repp',S.repP)};

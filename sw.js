@@ -78,7 +78,7 @@ const FILES=/*FILES*/{
   "munafiqun.html":"b3aa611746",
   "mursalat.html":"edf6d86692",
   "mushaf-icon.svg":"c1b1d7235d",
-  "mushaf.html":"a5deca98e3",
+  "mushaf.html":"190d7fdb9e",
   "mutaffifin.html":"af9c031450",
   "muzzammil.html":"88dec1bb00",
   "naba.html":"a4c0faca0a",

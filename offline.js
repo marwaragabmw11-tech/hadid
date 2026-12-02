@@ -28,9 +28,16 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     else if(d.type==='hadid-partial')show(`حُفظ ${ARn(d.done)} من ${ARn(d.total)} ملفًا. سيُكمل الحفظ في الزيارة القادمة.`,6000);
   });
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').then(reg=>{
+    const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
       const ask=()=>{const w=reg.active||navigator.serviceWorker.controller;if(w)w.postMessage({type:'hadid-status'})};
       if(reg.active)ask();else navigator.serviceWorker.ready.then(ask);
+      // التطبيق المثبّت قد يبقى مفتوحًا أيامًا: نبحث عن تحديث كلما عاد إلى الشاشة
+      reg.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+      // وصل إصدار جديد: نعرض شارة تحدّث الصفحة
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;
+        show('✨ وصل تحديث جديد للمكتبة. اضغطي هنا لتحديث الصفحة',0);if(chip)chip.onclick=()=>location.reload()});
     }).catch(()=>{});
   });
 }

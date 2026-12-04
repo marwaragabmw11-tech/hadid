@@ -81,10 +81,23 @@ for s, fr, to, w, mean in GL:
     if k not in seen:
         seen.add(k); out.setdefault(s, {}).setdefault(str(a), []).append([M[i], M[i + n - 1] - M[i] + 1, w, mean])
 
+print(len(GL), 'معنى من الكتب،', sum(len(v) for d in out.values() for v in d.values()), 'في', len(out), 'سورة؛ لم يوجد:', len(miss))
+# معاني كتب غريب القرآن (السراج، كلمات القرآن، التبيان) بعد فحصها في tools/import_sources.py
+# كل معنى: [رقم أول كلمة, عدد الكلمات, اللفظ, المعنى, المصدر] والمصدر ٠ = كتب المكتبة (الميسر)
+for d in out.values():
+    for a in d:
+        for e in d[a]: e.append(0)
+G = json.load(open(os.path.join(H, 'tools', 'data', 'gharib.json'), encoding='utf-8'))
+for key, rows in G['v'].items():
+    s, a = map(int, key.split(':'))
+    for st, ln, b, w, mean in rows:
+        out.setdefault(s, {}).setdefault(str(a), []).append([st, ln, w, mean, b])
+for f in glob.glob(os.path.join(H, 'mushaf', 'm', '*.json')): os.remove(f)
 for s, d in out.items():
-    for a in d: d[a].sort()
+    for a in d: d[a].sort(key=lambda e: (e[0], e[4], -e[1]))
+    d = dict(sorted(d.items(), key=lambda x: int(x[0])))
     json.dump(d, open(os.path.join(H, 'mushaf', 'm', '%d.json' % s), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(len(GL), 'معنى،', sum(len(v) for d in out.values() for v in d.values()), 'في', len(out), 'سورة؛ لم يوجد:', len(miss))
+print('المجموع:', sum(len(v) for d in out.values() for v in d.values()), 'معنى في', len(out), 'سورة')
 for x in miss[:20]: print('  ', x)
 
 # نص كل آية مربوطًا بكلمات صفحات المصحف، للتسميع بالصوت: mushaf/t/<سورة>.json

@@ -15,7 +15,7 @@ def scan():
         rel = os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/')
         if f in SKIP_FILES or os.path.splitext(f)[1] not in EXT:
             continue
-        if rel.startswith('mushaf/') and rel not in ('mushaf/index.json', 'mushaf/bsml.woff'):
+        if rel.startswith('mushaf/') and rel not in ('mushaf/index.json', 'mushaf/bsml.woff', 'mushaf/asbab/index.json'):
             continue   # ٦٠٤ صفحة (نحو ٩٠ ميغابايت): تُحفظ الصفحة عند فتحها، أو مع «تنزيل تلاوة هذه الصفحة»
         with open(os.path.join(d, f), 'rb') as fh:
             files[rel] = hashlib.sha1(fh.read()).hexdigest()[:10]

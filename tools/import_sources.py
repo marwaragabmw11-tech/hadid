@@ -2,12 +2,12 @@
 
   python3 tools/import_sources.py <akg418_quraan> <asbab-sahih-dataset> <quran-api>
 
-١) غريب القرآن (quranpedia.net عبر akg418/quraan): السراج للخضيري، كلمات القرآن لمخلوف،
-   التبيان لابن الهائم → tools/data/gharib.json  (تذكرة الأريب لابن الجوزي مستبعد لرداءة نسخته الرقمية)
+١) غريب القرآن (quranpedia.net عبر akg418/quraan): السراج في بيان غريب القرآن للخضيري → tools/data/gharib.json
+   (المصادر مقصورة على ما يعتمده أهل السنة والجماعة؛ انظر SRC)
    كل معنى يُربط بكلمات صفحة المصحف ويُفحص: هل اللفظ موجود فعلًا في الآية في هذا الموضع؟
    وما لا يُعثر عليه أو يبدو تالفًا يُسقط ويُكتب في tools/data/gharib-report.txt
 ٢) أسباب النزول → mushaf/asbab/<سورة>/<آية>.json وفهرسها mushaf/asbab/index.json
-   صحيح أسباب النزول (إبراهيم العلي)، المحرر في أسباب نزول القرآن (خالد المزيني)، أسباب النزول للواحدي
+   صحيح أسباب النزول (إبراهيم العلي)، المحرر في أسباب نزول القرآن (خالد المزيني) — وكلاهما يحقق الروايات
 ٣) ترجمات معاني القرآن → mushaf/tr/<لغة>/<سورة>.json
 """
 import json, os, re, sys, glob, html as H
@@ -88,9 +88,10 @@ def clean(t):
 
 
 M = json.load(open(os.path.join(AKG, 'backend/app/data/meanings.json')))
-# كتب المصدر بترتيبها فيه؛ «تذكرة الأريب» (ابن الجوزي) مستبعد: نصه في هذه النسخة الرقمية مبتور ومخلوط،
-# وبعضه منسوب إلى غير آيته (وُجدت سور بأكملها في الجزء الثلاثين منقولة إلى سورة أخرى)
-SRC = {0: 1, 1: 2, 3: 3}   # رقم الكتاب في المصدر ← رقمه عندنا (٠ = كتب المكتبة)
+# المصادر مقصورة على ما يعتمده أهل السنة والجماعة عقيدةً وروايةً: «السراج» للخضيري (على منهج السلف في الصفات).
+# أما «كلمات القرآن» لمخلوف و«التبيان» لابن الهائم ففيهما تأويل لبعض الصفات، فلا يُعتمدان هنا (وإبقاؤهما ممكن بإضافتهما إلى SRC)؛
+# و«تذكرة الأريب» (ابن الجوزي) مستبعد أيضًا لرداءة نسخته الرقمية
+SRC = {0: 1}   # رقم الكتاب في المصدر ← رقمه عندنا (٠ = كتب المكتبة)
 BOOKS = ['السراج في بيان غريب القرآن (محمد الخضيري)', 'كلمات القرآن: تفسير وبيان (حسنين مخلوف)',
          'التبيان في تفسير غريب القرآن (ابن الهائم)']
 # أخطاء وُجدت بالمراجعة في نسخة «كلمات القرآن» الرقمية: معاني سورة الكهف ١١–١٨ و٩٦–١٠٥ منزاحة كلمةً
@@ -178,7 +179,7 @@ for key, rows in M['v'].items():
         if sig in seen: drop['مكرر'] += 1; continue
         seen.add(sig)
         kept[tgt].append([st, ln, SRC[b], word, mean])
-assert FIXED == set(FIX), set(FIX) - FIXED
+assert 1 not in SRC or FIXED == set(FIX), set(FIX) - FIXED  # تصحيحات «كلمات القرآن» إن أُعيد
 for k in kept: kept[k].sort()
 json.dump({'books': BOOKS, 'source': 'quranpedia.net (via github.com/akg418/quraan)', 'v': kept},
           open(D('tools', 'data', 'gharib.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -214,7 +215,7 @@ for key, rows in A['v'].items():
     s, a = map(int, key.split(':'))
     byb = defaultdict(list)
     for b, i in rows: byb[b].append(tx[i])
-    for b in (1, 0):  # المحرر قبل الواحدي
+    for b in (1,):  # المحرر فقط؛ والواحدي يسوق الروايات بأسانيدها دون تمييز صحيحها من ضعيفها فلا يُعتمد وحده
         if b in byb:
             AS[s][a].append([1 if b == 1 else 2, '\n'.join(byb[b]), '']); n2[b] += 1
 import shutil
@@ -234,12 +235,12 @@ for s, d in AS.items():
         IDX.setdefault(str(s), []).append(a)
 json.dump(IDX, open(D('mushaf', 'asbab', 'index.json'), 'w'), separators=(',', ':'))
 print('  تُرك من المحرر ما ليس دراسة آية:', bad)
-print('أسباب النزول:', len(IDX), 'سورة،', sum(map(len, IDX.values())), 'آية؛ الصحيح', n1, '، المحرر', n2[1], '، الواحدي', n2[0])
+print('أسباب النزول:', len(IDX), 'سورة،', sum(map(len, IDX.values())), 'آية؛ الصحيح', n1, '، المحرر', n2[1])
 
 # ---------- الترجمات ----------
 TR = [('en', 'eng-ummmuhammad'), ('fr', 'fra-muhammadhameedu'), ('de', 'deu-frankbubenheima'), ('es', 'spa-islamicfoundati'),
       ('tr', 'tur-shabanbritch'), ('ur', 'urd-muhammadjunagar'), ('id', 'ind-kingfahdcomplex'), ('ms', 'msa-abdullahmuhamma'),
-      ('ru', 'rus-elmirkuliev'), ('bn', 'ben-abubakrzakaria')]
+      ('ru', 'rus-abuadel'), ('bn', 'ben-abubakrzakaria')]
 BN = '০১২৩৪৫৬৭৮৯'
 def trclean(code, t):
     t = re.sub(r'\s*\[\s*[\d০-৯]+\s*\]', '', t)            # حواشٍ [12]

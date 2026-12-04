@@ -153,17 +153,18 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}ca
 const juzStart=j=>j<=1?1:(j-1)*20+2;
 const S={p:+store.get('mushaf-page',1)||1,data:null,idx:null,hide:false,mean:store.get('mushaf-mean','1')==='1',reciter:store.get('hadid-reciter','Husary_64kbps'),
   repA:+store.get('mushaf-repa',1)||1,repP:+store.get('mushaf-repp',1)||1,fonts:{},pages:{},mn:{},tf:{},play:null,shown:new Set(),
-  more:store.get('mushaf-more','1')==='1',tr:false,trl:store.get('mushaf-trl','en'),trc:{}};
+  tr:false,trl:store.get('mushaf-trl','en'),trc:{}};
 if(!RECITERS.some(r=>r[0]===S.reciter))S.reciter='Husary_64kbps';
 
 /* ---------- البيانات ---------- */
 function font(name,url){if(!S.fonts[name]){const f=new FontFace(name,`url(${url}) format('woff')`);S.fonts[name]=f.load().then(x=>{document.fonts.add(x);return true}).catch(()=>false)}return S.fonts[name]}
 function page(p){if(!S.pages[p])S.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`).then(r=>{if(!r.ok)throw 0;return r.json()}),font('qcf'+p,`mushaf/p${p3(p)}.woff`),font('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{S.pages[p]=null;return null});return S.pages[p]}
 function index(){if(!S.idx)S.idx=fetch('mushaf/index.json?v=2').then(r=>r.json()).catch(()=>({}));return S.idx}
-function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=2`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
+function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=3`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
 // مصادر معاني الكلمات: [رقم أول كلمة, عدد الكلمات, اللفظ, المعنى, المصدر]
-const SRCN=['الميسر','السراج','كلمات القرآن','التبيان'];
-const SRCF=['التفسير الميسر (مجمع الملك فهد)، كما في كتب المكتبة','السراج في بيان غريب القرآن، د. محمد الخضيري','كلمات القرآن: تفسير وبيان، الشيخ حسنين مخلوف','التبيان في تفسير غريب القرآن، ابن الهائم'];
+// المصادر مقصورة على ما يعتمده أهل السنة والجماعة
+const SRCN=['الميسر','السراج'];
+const SRCF=['التفسير الميسر (مجمع الملك فهد)، كما في كتب المكتبة','السراج في بيان غريب القرآن، د. محمد الخضيري'];
 const fk=t=>String(t).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A]/g,'');
 function groups(gl){ // معاني كل لفظ في الآية مجموعة: الأول من التفسير الميسر إن وُجد، ثم كتب الغريب
   const G=[];
@@ -172,25 +173,25 @@ function groups(gl){ // معاني كل لفظ في الآية مجموعة: ا�
   G.forEach(g=>g.list.sort((a,b)=>a.src-b.src));return G.sort((a,b)=>a.i-b.i);
 }
 function glHTML(g,key,me){
-  const [p,...rest]=g.list,more=S.more?rest:rest.filter(x=>x.src<2);
+  const [p,...more]=g.list;
   return `<div class="gw${me?' me':''}"><span class="gt" data-w="${key}:${g.i}:${g.n}">${esc(g.w)}</span> <span>${esc(p.m)}</span> <small class="src" title="${SRCF[p.src]}">${SRCN[p.src]}</small>${more.length?`<details${me?' open':''}><summary>${more.length>1?AR(more.length)+' معانٍ أخرى':'معنى آخر'}</summary>${more.map(x=>`<p>${esc(x.m)} <small class="src" title="${SRCF[x.src]}">${SRCN[x.src]}</small></p>`).join('')}</details>`:''}</div>`;
 }
 /* أسباب النزول: فهرس صغير، ونص كل آية في ملف مستقل */
 const AB={idx:null,c:{}};
-function asbabIdx(){if(!AB.idx)AB.idx=fetch('mushaf/asbab/index.json?v=1').then(r=>r.json()).catch(()=>{AB.idx=null;return null});return AB.idx}
+function asbabIdx(){if(!AB.idx)AB.idx=fetch('mushaf/asbab/index.json?v=2').then(r=>r.json()).catch(()=>{AB.idx=null;return null});return AB.idx}
 async function hasAsbab(s,a){const I=await asbabIdx();return I?((I[s]||[]).includes(a)):null}
-function asbab(s,a){const k=s+':'+a;if(!AB.c[k])AB.c[k]=fetch(`mushaf/asbab/${s}/${a}.json?v=1`).then(r=>r.ok?r.json():null).catch(()=>{delete AB.c[k];return null});return AB.c[k]}
+function asbab(s,a){const k=s+':'+a;if(!AB.c[k])AB.c[k]=fetch(`mushaf/asbab/${s}/${a}.json?v=2`).then(r=>r.ok?r.json():null).catch(()=>{delete AB.c[k];return null});return AB.c[k]}
 const rich=t=>esc(t).replace(/⟪(.*?)⟫/g,'<span class="aq">$1</span>').replace(/¦(.*?)¦/g,'<b>$1</b>').split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${x}</p>`).join('');
 async function asbabHTML(s,a){
   const has=await hasAsbab(s,a);
   if(has===null)return '<p class="note">تعذّر تحميل أسباب النزول. تأكدي من الاتصال بالإنترنت.</p>';
-  if(!has)return '<p class="note">لم يُذكر لهذه الآية سبب نزول خاص في المصادر المعتمدة هنا؛ وأكثر آيات القرآن نزل ابتداءً دون سبب.</p>';
+  if(!has)return '<p class="note">لم يثبت لهذه الآية سبب نزول في «صحيح أسباب النزول» ولا في «المحرر»؛ وأكثر آيات القرآن نزل ابتداءً دون سبب.</p>';
   const R=await asbab(s,a);if(!R)return '<p class="note">تعذّر تحميل أسباب النزول. تأكدي من الاتصال بالإنترنت.</p>';
   return R.map(([src,t,rng])=>{
     if(src===0)return `<div class="ab"><div class="abh">صحيح أسباب النزول <small>— إبراهيم محمد العلي: الروايات الصحيحة وحدها${rng&&rng.includes('–')?`، في الآيات ${AR(rng)}`:''}</small></div>${rich(t)}</div>`;
     if(src===1){const i=t.indexOf('النتيجة'),nat=i>=0?t.slice(t.indexOf('\n',i)+1):'';
       return `<div class="ab"><div class="abh">المحرر في أسباب نزول القرآن <small>— د. خالد المزيني: دراسة للأسانيد والسياق</small></div>${nat?`<p><b>خلاصة الدراسة:</b></p>${rich(nat)}`:''}<details><summary>الدراسة كاملة</summary>${rich(t)}</details></div>`}
-    return `<details class="ab"><summary>أسباب النزول للواحدي <small>— يسوق الروايات بأسانيدها، وفيها الصحيح والضعيف؛ والمعتمد ما صحّ منها</small></summary>${rich(t)}</details>`}).join('');
+    return ''}).join('');
 }
 function tafsir(s){if(!S.tf[s])S.tf[s]=fetch(`muyassar/${s}.json`).then(r=>r.ok?r.json():[]).catch(()=>[]);return S.tf[s]}
 
@@ -418,9 +419,9 @@ $('v-hint').onclick=()=>{const x=V.E[V.p];if(!x)return;vMark(x,'hint');V.p++;if(
 /* ---------- المصحف المترجم: معاني آيات الوجه بلغة أخرى، ولمس الآية يُظهر نصها في المصحف ---------- */
 const TRL=[['en','English','Saheeh International','ltr'],['fr','Français','Muhammad Hamidullah','ltr'],['de','Deutsch','Bubenheim & Elyas','ltr'],
   ['es','Español','Islamic Foundation','ltr'],['tr','Türkçe','Shaban Britch','ltr'],['ur','اردو','محمد جوناگڑھی','rtl'],
-  ['id','Bahasa Indonesia','Kementerian Agama RI','ltr'],['ms','Bahasa Melayu','Abdullah Basmeih','ltr'],['ru','Русский','Эльмир Кулиев','ltr'],['bn','বাংলা','আবু বকর যাকারিয়া','ltr']];
+  ['id','Bahasa Indonesia','Kementerian Agama RI','ltr'],['ms','Bahasa Melayu','Abdullah Basmeih','ltr'],['ru','Русский','Абу Адель','ltr'],['bn','বাংলা','আবু বকর যাকারিয়া','ltr']];
 if(!TRL.some(x=>x[0]===S.trl))S.trl='en';
-function trans(c,s){const k=c+s;if(!S.trc[k])S.trc[k]=fetch(`mushaf/tr/${c}/${s}.json?v=1`).then(r=>r.ok?r.json():null).catch(()=>{delete S.trc[k];return null});return S.trc[k]}
+function trans(c,s){const k=c+s;if(!S.trc[k])S.trc[k]=fetch(`mushaf/tr/${c}/${s}.json?v=2`).then(r=>r.ok?r.json():null).catch(()=>{delete S.trc[k];return null});return S.trc[k]}
 async function renderTr(d){
   const pg=$('pg'),ks=keysOf(d),ss=[...new Set(ks.map(k=>+k.split(':')[0]))],L=TRL.find(x=>x[0]===S.trl);
   const T={};(await Promise.all(ss.map(s=>trans(L[0],s)))).forEach((t,i)=>T[ss[i]]=t);
@@ -486,11 +487,10 @@ $('b-set').onclick=()=>{
    <label class="f">بعد آخر الوجه <select id="st-c">${o('0','توقّفي',store.get('mushaf-cont','0'))}${o('1','انتقلي إلى الوجه التالي',store.get('mushaf-cont','0'))}</select></label>
    <label class="f">الكلمات التي لها معنى <select id="st-m">${o('1','ملوّنة بالأزرق',S.mean?'1':'0')}${o('0','بلا تلوين',S.mean?'1':'0')}</select></label>
    <label class="f">مسافة أسفل الصفحة (إن اختفت آخر آية) <select id="st-b">${[['auto','تلقائي'],['0','بلا مسافة'],['32','صغيرة'],['56','متوسطة'],['80','كبيرة'],['110','كبيرة جدًّا']].map(([v,l])=>o(v,l,store.get('mushaf-bot','auto'))).join('')}</select></label>
-   <label class="f">معاني الكلمات <select id="st-mo">${o('1','التفسير الميسر والسراج وكلمات القرآن والتبيان',S.more?'1':'0')}${o('0','التفسير الميسر والسراج فقط',S.more?'1':'0')}</select></label>
    <div class="f" style="margin-top:8px">لون الصفحة</div><div class="sw" id="st-t">${THEMES.map(([v,l,bg,fg])=>`<button data-th="${v}" aria-pressed="${v===curTheme()}"><i style="background:${bg};color:${fg}">ق</i>${l}</button>`).join('')}</div>
    <div class="row"><button class="ib" id="st-dl">⬇ احفظي صفحات هذا الجزء للعمل بدون إنترنت</button></div><p class="note" id="st-dln"></p>
    <div class="row"><button class="ib" id="st-up">↻ حدّثي التطبيق إلى آخر إصدار</button></div>
-   <p class="note">الصفحات بخط مصحف المدينة النبوية من مجمع الملك فهد (رواية حفص). معاني الكلمات: ${SRCF.join('؛ ')}. أسباب النزول: صحيح أسباب النزول (إبراهيم العلي)، والمحرر في أسباب نزول القرآن (خالد المزيني)، وأسباب النزول للواحدي. نصوص كتب الغريب وأسباب النزول من quranpedia.net، والترجمات من مشروع quran-api (fawazahmed0). تمييز الكلمة أثناء التلاوة تقريبي.</p>`);
+   <p class="note">الصفحات بخط مصحف المدينة النبوية من مجمع الملك فهد (رواية حفص). المصادر مما يعتمده أهل السنة والجماعة: معاني الكلمات من ${SRCF.join('، ومن ')}. أسباب النزول من «صحيح أسباب النزول» (إبراهيم العلي) و«المحرر في أسباب نزول القرآن» (خالد المزيني)، وكلاهما لا يذكر إلا ما صحّ أو يبيّن درجته. نصوص السراج وأسباب النزول من quranpedia.net، والترجمات من مشروع quran-api (fawazahmed0). تمييز الكلمة أثناء التلاوة تقريبي.</p>`);
   $('st-up').onclick=()=>{if(window.HadidOffline&&HadidOffline.refresh)HadidOffline.refresh();else location.reload()};
   $('st-b').onchange=e=>{store.set('mushaf-bot',e.target.value);bottomSpace()};
   $('st-m').onchange=e=>{S.mean=e.target.value==='1';store.set('mushaf-mean',S.mean?'1':'0');$('pg').classList.toggle('mn',S.mean)};
@@ -499,7 +499,7 @@ $('b-set').onclick=()=>{
   $('st-p').onchange=e=>{S.repP=+e.target.value;store.set('mushaf-repp',S.repP)};
   $('st-c').onchange=e=>store.set('mushaf-cont',e.target.value);
   $('st-t').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;setTheme(b.dataset.th);$('st-t').querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-  $('st-mo').onchange=e=>{S.more=e.target.value==='1';store.set('mushaf-more',S.more?'1':'0')};
+
   $('st-dl').onclick=async()=>{const j=S.data?S.data.j:1,a=juzStart(j),b=j>=30?604:juzStart(j+1)-1;let ok=0;
     for(let p=a;p<=b;p++){$('st-dln').textContent=`جارٍ الحفظ: صفحة ${AR(p)} (${AR(p-a+1)} من ${AR(b-a+1)})`;
       try{await Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`),fetch(`mushaf/p${p3(p)}.woff`)]);ok++}catch(e){}}

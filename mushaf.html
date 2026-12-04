@@ -160,7 +160,7 @@ if(!RECITERS.some(r=>r[0]===S.reciter))S.reciter='Husary_64kbps';
 function font(name,url){if(!S.fonts[name]){const f=new FontFace(name,`url(${url}) format('woff')`);S.fonts[name]=f.load().then(x=>{document.fonts.add(x);return true}).catch(()=>false)}return S.fonts[name]}
 function page(p){if(!S.pages[p])S.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`).then(r=>{if(!r.ok)throw 0;return r.json()}),font('qcf'+p,`mushaf/p${p3(p)}.woff`),font('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{S.pages[p]=null;return null});return S.pages[p]}
 function index(){if(!S.idx)S.idx=fetch('mushaf/index.json?v=2').then(r=>r.json()).catch(()=>({}));return S.idx}
-function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=3`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
+function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=4`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
 // مصادر معاني الكلمات: [رقم أول كلمة, عدد الكلمات, اللفظ, المعنى, المصدر]
 // المصادر مقصورة على ما يعتمده أهل السنة والجماعة
 const SRCN=['الميسر','السراج'];
@@ -178,19 +178,23 @@ function glHTML(g,key,me){
 }
 /* أسباب النزول: فهرس صغير، ونص كل آية في ملف مستقل */
 const AB={idx:null,c:{}};
-function asbabIdx(){if(!AB.idx)AB.idx=fetch('mushaf/asbab/index.json?v=2').then(r=>r.json()).catch(()=>{AB.idx=null;return null});return AB.idx}
-async function hasAsbab(s,a){const I=await asbabIdx();return I?((I[s]||[]).includes(a)):null}
-function asbab(s,a){const k=s+':'+a;if(!AB.c[k])AB.c[k]=fetch(`mushaf/asbab/${s}/${a}.json?v=2`).then(r=>r.ok?r.json():null).catch(()=>{delete AB.c[k];return null});return AB.c[k]}
+function asbabIdx(){if(!AB.idx)AB.idx=fetch('mushaf/asbab/index.json?v=3').then(r=>r.json()).catch(()=>{AB.idx=null;return null});return AB.idx}
+// 'y' ثبت لها سبب، 'n' رُوي فيها شيء فدُرس فلم يثبت، false لا شيء
+async function hasAsbab(s,a){const I=await asbabIdx();if(!I)return null;return (I.y[s]||[]).includes(a)?'y':(I.n[s]||[]).includes(a)?'n':false}
+function asbab(s,a){const k=s+':'+a;if(!AB.c[k])AB.c[k]=fetch(`mushaf/asbab/${s}/${a}.json?v=3`).then(r=>r.ok?r.json():null).catch(()=>{delete AB.c[k];return null});return AB.c[k]}
 const rich=t=>esc(t).replace(/⟪(.*?)⟫/g,'<span class="aq">$1</span>').replace(/¦(.*?)¦/g,'<b>$1</b>').split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${x}</p>`).join('');
 async function asbabHTML(s,a){
   const has=await hasAsbab(s,a);
   if(has===null)return '<p class="note">تعذّر تحميل أسباب النزول. تأكدي من الاتصال بالإنترنت.</p>';
   if(!has)return '<p class="note">لم يثبت لهذه الآية سبب نزول في «صحيح أسباب النزول» ولا في «المحرر»؛ وأكثر آيات القرآن نزل ابتداءً دون سبب.</p>';
   const R=await asbab(s,a);if(!R)return '<p class="note">تعذّر تحميل أسباب النزول. تأكدي من الاتصال بالإنترنت.</p>';
-  return R.map(([src,t,rng])=>{
+  const sah=R.some(x=>x[0]===0),negM=R.some(x=>x[0]===1&&x[3]);
+  const head=has==='n'?'<p class="note"><b>لم يثبت لهذه الآية سبب نزول.</b> وهذه دراسة ما رُوي فيها وبيان علّته:</p>'
+    :(sah&&negM?'<p class="note">اختلف الكتابان في الحكم على الرواية: صحّحها الأول، وخلص الثاني إلى أنها ليست سبب نزول. وهذا من اختلاف المحدّثين في التصحيح والتضعيف.</p>':'');
+  return head+R.map(([src,t,rng,neg])=>{
     if(src===0)return `<div class="ab"><div class="abh">صحيح أسباب النزول <small>— إبراهيم محمد العلي: الروايات الصحيحة وحدها${rng&&rng.includes('–')?`، في الآيات ${AR(rng)}`:''}</small></div>${rich(t)}</div>`;
     if(src===1){const i=t.indexOf('النتيجة'),nat=i>=0?t.slice(t.indexOf('\n',i)+1):'';
-      return `<div class="ab"><div class="abh">المحرر في أسباب نزول القرآن <small>— د. خالد المزيني: دراسة للأسانيد والسياق</small></div>${nat?`<p><b>خلاصة الدراسة:</b></p>${rich(nat)}`:''}<details><summary>الدراسة كاملة</summary>${rich(t)}</details></div>`}
+      return `<div class="ab"><div class="abh">المحرر في أسباب نزول القرآن <small>— د. خالد المزيني: دراسة للأسانيد والسياق${neg?'؛ والنتيجة: ليس سبب نزول':''}</small></div>${nat?`<p><b>خلاصة الدراسة:</b></p>${rich(nat)}`:''}<details><summary>الدراسة كاملة</summary>${rich(t)}</details></div>`}
     return ''}).join('');
 }
 function tafsir(s){if(!S.tf[s])S.tf[s]=fetch(`muyassar/${s}.json`).then(r=>r.ok?r.json():[]).catch(()=>[]);return S.tf[s]}
@@ -266,7 +270,7 @@ $('b-mean').onclick=pageMeanings;
 async function pageMeanings(){ // كل معاني كلمات هذا الوجه، آية آية
   const d=S.data;if(!d)return;const ks=keysOf(d),ss=[...new Set(ks.map(k=>+k.split(':')[0]))];
   const M={};(await Promise.all(ss.map(meanings))).forEach((m,i)=>M[ss[i]]=m);
-  const I=await asbabIdx()||{};
+  const I=(await asbabIdx()||{y:{}}).y;
   const rows=ks.map(k=>{const [s,a]=k.split(':').map(Number),g=(M[s]||{})[a]||[],ab=(I[s]||[]).includes(a);if(!g.length&&!ab)return '';
     return `<h4><button class="ib" data-ay="${k}">سورة ${SNAMES[s-1]} · الآية ${AR(a)} ← التفسير</button>${ab?`<span class="chip" data-ay="${k}" data-ab="1">📜 سبب نزول</span>`:''}</h4>${groups(g).map(x=>glHTML(x,k)).join('')}`}).join('');
   sheet(`معاني كلمات الوجه ${AR(S.p)}`,(rows||'<p>لا توجد كلمات مشروحة في هذا الوجه بعد.</p>')+'<p class="note">اضغطي اللفظ الأزرق ليُعلَّم في الصفحة. المصادر: '+SRCF.join('؛ ')+'.</p>');

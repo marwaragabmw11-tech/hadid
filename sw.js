@@ -6,7 +6,7 @@
 'use strict';
 const FILES=/*FILES*/{
   "index.html":"0a23832635",
-  "offline.js":"34c50f0cbc",
+  "offline.js":"bd1680aeb7",
   "kitab-plus.js":"817c3839c9",
   "tajweed-engine.js":"81c1a86880",
   "anim/lib.js":"53cdffeac6",
@@ -78,7 +78,7 @@ const FILES=/*FILES*/{
   "munafiqun.html":"847e1ff4fd",
   "mursalat.html":"90d99a8bc7",
   "mushaf-icon.svg":"c1b1d7235d",
-  "mushaf.html":"89e6deb2c4",
+  "mushaf.html":"7829448bfe",
   "mutaffifin.html":"50e6250daa",
   "muzzammil.html":"54e1631bc7",
   "naba.html":"deae60fb24",

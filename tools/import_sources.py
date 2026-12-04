@@ -209,6 +209,8 @@ for key, rows in M['v'].items():
         # اللفظ يُكتب كما في نص الآية (بالإملاء المشكول)، والمعنى تُصحَّح همزته
         vv = V[tuple(map(int, tgt.split(':')))]; I = vv.get('i') or vv['u']
         word = ' '.join(I[p:p + len(q)])
+        if fold(word).replace(' ', '').startswith(('وكاين', 'كاين', 'فكاين')):  # «كأيّن» كم الخبرية لا الاستفهامية
+            mean = mean.replace('؟', '')
         kept[tgt].append([st, ln, SRC[b], word, hamza(mean)])
 assert 1 not in SRC or FIXED == set(FIX), set(FIX) - FIXED  # تصحيحات «كلمات القرآن» إن أُعيد
 for k in kept: kept[k].sort()

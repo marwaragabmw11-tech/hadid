@@ -160,7 +160,7 @@ if(!RECITERS.some(r=>r[0]===S.reciter))S.reciter='Husary_64kbps';
 function font(name,url){if(!S.fonts[name]){const f=new FontFace(name,`url(${url}) format('woff')`);S.fonts[name]=f.load().then(x=>{document.fonts.add(x);return true}).catch(()=>false)}return S.fonts[name]}
 function page(p){if(!S.pages[p])S.pages[p]=Promise.all([fetch(`mushaf/p${p3(p)}.json?v=2`).then(r=>{if(!r.ok)throw 0;return r.json()}),font('qcf'+p,`mushaf/p${p3(p)}.woff`),font('qcfbsml','mushaf/bsml.woff')]).then(([d,ok])=>ok?d:null).catch(()=>{S.pages[p]=null;return null});return S.pages[p]}
 function index(){if(!S.idx)S.idx=fetch('mushaf/index.json?v=2').then(r=>r.json()).catch(()=>({}));return S.idx}
-function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=4`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
+function meanings(s){if(!S.mn[s])S.mn[s]=fetch(`mushaf/m/${s}.json?v=5`).then(r=>r.ok?r.json():{}).catch(()=>({}));return S.mn[s]}
 // مصادر معاني الكلمات: [رقم أول كلمة, عدد الكلمات, اللفظ, المعنى, المصدر]
 // المصادر مقصورة على ما يعتمده أهل السنة والجماعة
 const SRCN=['الميسر','السراج'];

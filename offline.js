@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 if(window.HadidOffline)return;
-const BUILD='09e17549bc';
+const BUILD='0ba799773b';
 const ARn=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const isHome=/(^|\/)(index\.html)?$/.test(location.pathname);
 let chip=null,hideT=0;

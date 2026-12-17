@@ -5,8 +5,8 @@
    قائمة الملفات تُحدَّث تلقائيًا بالأمر:  python3 tools/build_offline.py */
 'use strict';
 const FILES=/*FILES*/{
-  "index.html":"916427a110",
-  "offline.js":"11a5c33ee6",
+  "index.html":"e1f038b5a7",
+  "offline.js":"7ba62c8423",
   "kitab-plus.js":"817c3839c9",
   "tajweed-engine.js":"81c1a86880",
   "anim/lib.js":"53cdffeac6",
